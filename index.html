@@ -305,7 +305,7 @@
   .cbox .r span { color:#4b5563; } .cbox .r b { font-weight:600; font-variant-numeric:tabular-nums; color:#1a1d23; } .cbox .r b.neg { color:var(--down); }
   .cbox .acc { font-size:10.5px; font-weight:600; padding:2px 9px; border-radius:10px; color:var(--green-ink); background:#dcf1e4; white-space:nowrap; }
   .cnote { grid-column:1 / -1; font-size:11px; color:var(--muted); margin-top:-6px; }
-  .fosp { border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:4px 0 16px; background:#fbfcfd; }
+  .fosp { border:1px solid #e9d5f0; border-radius:10px; padding:12px 14px; margin:4px 0 16px; background:#f7ecf8; }
   .fosp .fh { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
   .fosp .fh b { font-size:14px; font-weight:600; color:#1a1d23; }
   .fosp .ft { font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; } .fosp .ft small { font-size:12px; color:var(--muted); font-weight:500; }
@@ -358,6 +358,17 @@
   .share svg { width:16px; height:16px; }
   .share .sx { background:#111; }
   /* Company history (expands in place) */
+  .shcap, .xsub { margin-top:10px; padding:8px 12px 6px; background:#ffedd5; border:1px solid #fed7aa; border-radius:8px; color:#431407; }
+  .shcap .tlabel, .xsub .tlabel { color:#9a3412; } .shcap table, .xsub table { width:100%; border-collapse:collapse; font-size:12px; }
+  .card .shcap :is(td, th), .xsub :is(td, th) { font-weight:500; color:#431407; padding:3px 6px; text-align:right; border:0; background:none; }
+  .card .shcap th, .xsub th { color:#9a3412; font-weight:600; border-bottom:1px solid rgba(154,52,18,.25); }
+  .card .shcap :is(td, th):first-child, .xsub :is(td, th):first-child { text-align:left; padding-left:0; } .card .shcap :is(td, th):last-child, .xsub tr :is(td, th).cq { font-weight:700; }
+  .shcap em, .xsub em { font-style:normal; font-size:10px; font-weight:700; color:#9a3412; background:#fff7ed; border:1px solid #fdba74; border-radius:4px; padding:0 4px; }
+  .xsub small { font-size:10px; color:#9a3412; font-weight:500; } .xsub .pos { color:#15803d; } .xsub .neg { color:#b91c1c; }
+  .xsub.cost { background:#e0f2fe; border-color:#bae6fd; } .xsub.seg { background:#dcfce7; border-color:#bbf7d0; } .xsub.cap { background:#fef9c3; border-color:#fde68a; }
+  .xsub.cost :is(td,th,.tlabel,small) { color:#0c4a6e; } .xsub.seg :is(td,th,.tlabel,small) { color:#14532d; } .xsub.cap :is(td,th,.tlabel,small) { color:#713f12; }
+  .card .xsub.xsub :is(td, th) { font-weight:500; } .card .xsub.xsub tr :is(td, th).cq { font-weight:700; } .card .xsub.xsub th { font-weight:600; }
+  .xsub .xn { font-size:11px; opacity:.8; margin-top:3px; text-align:left; }
   .cbar { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
   .histbtn { border:1px solid #cfe0f1; background:#f3f8fd; color:var(--blue); font-size:12px; font-weight:600; padding:5px 12px; border-radius:16px; cursor:pointer; font-family:Inter,sans-serif; }
   .histbtn:hover { background:#e6f1fb; }
@@ -416,7 +427,6 @@
   html[data-theme="dark"] .stag { background:none !important; }
   html[data-theme="dark"] .card td:nth-child(2) { color:#ffffff !important; }
   html[data-theme="dark"] .grp.pe { color:#cbd5e1 !important; filter:none; background:#26324a !important; }
-  html[data-theme="dark"] .fosp { background:#0f1626 !important; }
   html[data-theme="dark"] .n { background:#26324a !important; color:#cbd5e1 !important; }
   html[data-theme="dark"] :is(.fb, .fosp .fb) { background:#26324a !important; }
   html[data-theme="dark"] :is(.fosp, .audit, .rwrap, .sn.on, .sd) { background:#131b2e !important; border-color:var(--line) !important; color:var(--ink); }
@@ -424,6 +434,20 @@
   html[data-theme="dark"] td:is(.up, .m, .dn) { background-color:transparent !important; }
   html[data-theme="dark"] tr.on td, html[data-theme="dark"] .sectable tr[data-sec]:hover td, html[data-theme="dark"] .sectable tr[data-ind]:hover td { background:#1b2742 !important; }
   }
+  /* Light sub-cards stay light in the dark theme; the strength panel takes a dark velvet. (Kept last so they win.) */
+  html[data-theme="dark"] .hist .fosp.fosp, html[data-theme="dark"] .fosp.fosp { background:#2a1733 !important; border-color:#4a2a57 !important; }
+  html[data-theme="dark"] .card.card.card .shcap.shcap :is(td, th, tr), html[data-theme="dark"] .card.card.card .xsub.xsub :is(td, th, tr) { background:none !important; }
+  html[data-theme="dark"] .card.card.card .shcap.shcap :is(td, .tlabel) { color:#431407 !important; } html[data-theme="dark"] .card.card.card .shcap.shcap :is(th, .tlabel) { color:#9a3412 !important; }
+  html[data-theme="dark"] .card.card.card .xsub.cost.cost :is(td, th, .tlabel, small, .xn) { color:#0c4a6e !important; }
+  html[data-theme="dark"] .card.card.card .xsub.seg.seg :is(td, th, .tlabel, small, .xn) { color:#14532d !important; }
+  html[data-theme="dark"] .card.card.card .xsub.cap.cap :is(td, th, .tlabel, small, .xn) { color:#713f12 !important; }
+  html[data-theme="dark"] .card.card.card .xsub.xsub .pos.pos { color:#15803d !important; } html[data-theme="dark"] .card.card.card .xsub.xsub .neg.neg { color:#b91c1c !important; }
+  /* Financials box: the Capex & Cash yellow; Share Capital: light lime (light theme; Financials stays dark in the dark theme) */
+  .card .tbox.tbox { background:#fef9c3; background-image:none; border:1px solid #fde68a; }
+  .shcap.shcap { background:#ecfccb; border-color:#d9f99d; color:#365314; }
+  .card .shcap.shcap :is(td, th) { color:#365314; } .card .shcap.shcap th, .shcap.shcap .tlabel { color:#4d7c0f; border-bottom-color:#bef264; }
+  .shcap.shcap em { color:#4d7c0f; background:#fff; border-color:#bef264; }
+  html[data-theme="dark"] .card.card.card .shcap.shcap :is(td, .tlabel) { color:#365314 !important; } html[data-theme="dark"] .card.card.card .shcap.shcap :is(th, .tlabel) { color:#4d7c0f !important; }
 </style>
 <script>try { document.documentElement.dataset.theme = localStorage.getItem("erTheme") || "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
 </head>
@@ -442,6 +466,7 @@
       <label class="btn admin-only" title="One-time history: the CSVs saved by screener_quarters.py">Add Screener CSV<input type="file" id="csvfiles" accept=".csv,text/csv" multiple hidden></label>
       <label class="btn admin-only" title="Each quarter: the NSE XBRL .xml file">Add XBRL<input type="file" id="files" accept=".xml,.xbrl,text/xml,application/xml" multiple hidden></label>
       <label class="btn admin-only" title="Pick the NSE XBRL FETCHER folder: every .xml in its subfolders is read; files that pass the checks are added, the rest wait below for review">Add XBRL folder<input type="file" id="xfolder" webkitdirectory directory multiple hidden></label>
+      <label class="btn admin-only" title="Re-read a folder of filings for companies and quarters already in your data. Only blank figures (such as paid-up capital, face value and share count) are filled in; nothing already stored is changed and no new cards are added.">Refresh XBRL folder<input type="file" id="xrefresh" webkitdirectory directory multiple hidden></label>
       <label class="btn admin-only" title="Prices for P/E and PEG: a CSV exported from an AmiBroker exploration (Ticker, Date/Time, Close)">Add prices<input type="file" id="pricefile" accept=".csv,text/csv" hidden></label>
       <button id="tblbtn" title="Show the selected quarter as one sortable table">Table view</button>
       <button id="themebtn" title="Switch between dark and light">☀ Light</button>
@@ -562,7 +587,7 @@ let local = (() => {
   catch (e) { return { items:[], removed:[] }; }
 })();
 const loadLocal = () => local;
-function saveLocal(s) { local = s; adCache = adByCk = null; hCache = new Map(); brkCache.clear(); dataVer++; try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) {} }
+function saveLocal(s) { local = s; adCache = adByCk = null; hCache = new Map(); brkCache.clear(); shCache.clear(); dataVer++; try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) {} }
 // The combined list is built once and reused until the stored data changes (saveLocal clears it).
 let adCache = null, adByCk = null;
 function allData() { if (!adCache) adCache = buildAllData(); return adCache.slice(); }
@@ -610,14 +635,14 @@ function allBackfill() {
   return (bfCache = out);
 }
 function removeBackfill(ck) {
-  bfCache = null; hCache = new Map(); brkCache.clear(); dataVer++;
+  bfCache = null; hCache = new Map(); brkCache.clear(); shCache.clear(); dataVer++;
   if (anLocal[ck]) { delete anLocal[ck]; try { localStorage.setItem(AN_STORE, JSON.stringify(anLocal)); } catch (e) {} }
   delete bfLocal[ck];
   try { localStorage.setItem(BF_STORE, JSON.stringify(bfLocal)); } catch (e) {}
   if (!bfRemoved.includes(ck)) { bfRemoved.push(ck); saveBfRemoved(); }
 }
 function addBackfill(ck, quarters) {
-  bfCache = null; hCache = new Map(); brkCache.clear(); dataVer++;
+  bfCache = null; hCache = new Map(); brkCache.clear(); shCache.clear(); dataVer++;
   if (bfRemoved.includes(ck)) { bfRemoved = bfRemoved.filter(k => k !== ck); saveBfRemoved(); }   // loading its CSV again brings it back
   bfLocal[ck] = Object.assign(bfLocal[ck] || {}, quarters);
   try { localStorage.setItem(BF_STORE, JSON.stringify(bfLocal)); } catch (e) {}
@@ -633,7 +658,7 @@ function addEntries(list, removeKeys) {
   const s = loadLocal(), add = new Map(list.map(d => [keyOf(d), d])), rm = new Set(removeKeys);
   s.items = s.items.filter(x => !add.has(keyOf(x)) && !rm.has(keyOf(x))).concat([...add.values()]);
   const removed = new Set(s.removed.filter(k => !add.has(k))); rm.forEach(k => removed.add(k)); s.removed = [...removed];
-  local = s; adCache = adByCk = null; hCache = new Map(); brkCache.clear(); dataVer++;
+  local = s; adCache = adByCk = null; hCache = new Map(); brkCache.clear(); shCache.clear(); dataVer++;
   try { localStorage.setItem(STORE, JSON.stringify(s)); return true; } catch (e) { return false; }
 }
 function removeEntry(k) {
@@ -1087,7 +1112,7 @@ const CYCLICAL = ["Iron & Steel", "Iron & Steel Products", "Pig Iron", "Sponge I
 // ---------- Breakout: the first quarter out of a long flat base ----------
 // Record sales after 8 flat quarters (range within 35%), net profit at least 1.25× the best of those 8 (and ₹5 Cr+),
 // OPM above every one of those 8 quarters. Banks and cyclical industries are left out.
-const brkCache = new Map();
+const brkCache = new Map(), shCache = new Map();   // shCache: shareCount() results
 function brkAt(byP, Q) {
   const cur = byP[Q]; if (!cur || cur.sales == null || cur.np == null || cur.np < 5) return 0;
   const prev = []; for (let i = 1; i <= 8; i++) { const r = byP[prevQ(Q, i)]; if (!r || r.sales == null || r.np == null) return 0; prev.push(r); }
@@ -1332,12 +1357,67 @@ function card(d) {
     ${verdictHtml(d)}
     <div class="tbox"><div class="tlabel">FINANCIALS (₹ CRORE)${historyOf(d).some(r => r.epsAdj && d.periods.includes(r.p)) ? ` <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">· older EPS adjusted for a share split / bonus</span>` : ""}</div>
     <table><tr><th></th><th>${esc(d.periods[2])}</th><th>${esc(d.periods[1])}</th><th>${esc(d.periods[0])}</th><th>QoQ</th><th>YoY</th></tr>${rows}</table></div>
+    ${shareCapHtml(d)}
     <div class="cbar"><span class="cbl"><button class="histbtn" data-h="${esc(ck)}">${open ? "Hide history ▴" : "History ▾"}</button><button class="cmpbtn${cmpList.includes(ck) ? " on" : ""}" data-cmp="${esc(ck)}" title="Add to the side-by-side comparison (up to 4)">${cmpList.includes(ck) ? "✓ In compare" : "Compare +"}</button></span>
       ${!d.view ? `<div class="cfoot admin-only" style="margin:0"><button class="edit" data-e="${esc(keyOf(d))}" title="Edit">✎</button><button class="del" data-k="${esc(keyOf(d))}" title="Remove">×</button></div>`
         : !allData().some(x => companyKey(x) === ck) ? `<div class="cfoot admin-only" style="margin:0"><button class="del" data-hk="${esc(ck)}" data-hn="${esc(d.name)}" title="Delete this company's history">×</button></div>`
         : ""}</div>
     ${open ? historyHtml(d) : ""}
   </div>`;
+}
+
+// Share capital, quarter by quarter (oldest left): every stored quarter of this company up to this card that has the
+// figures from its NSE filing; share count = paid-up ÷ face value. This card's own quarter is always shown, with
+// Net Profit ÷ EPS (marked est.) when its filing figures are not stored. A new column appears as each quarter is added.
+function shareCapHtml(d) {
+  const f2 = v => v.toLocaleString("en-IN", { maximumFractionDigits: 2 }), Q = d.periods[2];
+  const has = c => c.st && ((c.st.sh > 0 && !c.st.shEst) || c.st.pu > 0);
+  const cols = cardsOfCompany(companyKey(d)).filter(c => qRank(c.periods[2]) < qRank(Q) && has(c)).concat([d]).slice(-6);
+  const cell = c => { const st = c.st || {}, sc = shareCount(c), sh = sc.sh, est = sc.src === "est";
+    const tip = est ? `Estimated as Net Profit ÷ EPS${sc.from ? " of " + sc.from : ""}` : sc.from ? `From the ${sc.from} filing` : "Paid-up equity capital ÷ face value, from the NSE filing";
+    const bad = sc.doubt ? ` <em title="The filing's paid-up capital / face value do not give a believable share count (the company's tagging), so it is not used">doubtful</em>` : "";
+    return { pu: st.pu > 0 ? "₹" + f2(st.pu) + " Cr" : "—", fv: (st.fv > 0 && st.fv <= 1000 ? "₹" + f2(st.fv) : "—") + bad,
+      sh: sh ? `<span title="${esc(tip)}">${f2(sh)} Cr</span>` + (est ? ` <em title="${esc(tip)}">est.</em>` : "") : "—", any: !!(sh || st.pu > 0 || st.fv > 0) }; };
+  const cs = cols.map(cell); if (!cs.some(x => x.any)) return "";
+  const row = (l, k) => `<tr><td>${l}</td>${cs.map(x => `<td>${x[k]}</td>`).join("")}</tr>`;
+  return `<div class="shcap"><div class="tlabel">SHARE CAPITAL</div><table><tr><th></th>${cols.map(c => `<th>${esc(c.periods[2])}</th>`).join("")}</tr>` +
+    row("Paid-up equity capital", "pu") + row("Face value", "fv") + row("Number of equity shares", "sh") + `</table></div>`;
+}
+
+// ---------- Share count used for market cap (crore shares) ----------
+// 1. this card's filing figure (paid-up ÷ face value), unless it looks wrong; 2. the nearest other quarter's good filing figure;
+// 3. estimate = Net Profit ÷ EPS from this quarter (profit or loss), or the nearest quarter where it can be worked out.
+// A filing figure is treated as wrong when its face value is not a standard one (₹0.1 … ₹1,000), the face value equals the paid-up amount,
+// it is more than about 3–5× away from the estimate, or below 0.02 Cr shares (companies have tagged paid-up capital as the face value, or face value as 0).
+const FV_STD = [0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 3, 4, 5, 10, 100, 1000];
+function shareCount(c) {
+  if (!c) return { sh: null }; const k = keyOf(c); if (shCache.has(k)) return shCache.get(k);
+  const cs = cardsOfCompany(companyKey(c)), Q = qRank(c.periods[2]), near = (a, z) => Math.abs(qRank(a.periods[2]) - Q) - Math.abs(qRank(z.periods[2]) - Q) || qRank(a.periods[2]) - qRank(z.periods[2]);
+  // Net Profit ÷ EPS works for a loss too (both negative); |profit| at least ₹1 Cr and |EPS| at least ₹0.05 so rounding stays small
+  // a quarter's figure, with blanks filled the same way as the saved file (Screener history, then other cards' comparison columns)
+  const bfc = allBackfill()[companyKey(c)] || {}, fill = (x, k) => { const own = x[k] && x[k][2]; if (own != null) return own; const q = x.periods[2];
+    if (bfc[q] && bfc[q][k] != null) return bfc[q][k]; for (const y of cs) { const i = y.periods.indexOf(q); if (i >= 0 && i < 2 && y[k] && y[k][i] != null) return y[k][i]; } return null; };
+  const estOf = x => { if (!x) return null; const np = fill(x, "np"), eps = fill(x, "eps"); return np != null && eps != null && Math.abs(np) >= 1 && Math.abs(eps) >= 0.05 && np * eps > 0 ? np / eps : null; };
+  const estP = x => x && fill(x, "np") > 0 ? estOf(x) : null;
+  // Median of the 4 profitable quarters nearest in time: one odd quarter (a tiny profit, minority losses) cannot swing it,
+  // and quarters from before a share split / bonus mostly drop out.
+  const medAt = y => { const yq = qRank(y.periods[2]), pv = cs.filter(estP).sort((a, z) => Math.abs(qRank(a.periods[2]) - yq) - Math.abs(qRank(z.periods[2]) - yq)).slice(0, 4).map(estP).sort((x, z) => x - z);
+    return pv.length ? (pv.length % 2 ? pv[pv.length >> 1] : (pv[pv.length / 2 - 1] + pv[pv.length / 2]) / 2) : null; };
+  const med = medAt(c);
+  const fair = x => { const v = estP(x); return v != null && (med == null || (v / med >= 0.67 && v / med <= 1.5)); };
+  // estimate: this quarter if profitable and in line with the median, else the nearest such quarter, else a loss quarter
+  const pe = fair(c) ? c : [...cs].filter(fair).sort(near)[0] || (estOf(c) ? c : [...cs].filter(estOf).sort(near)[0]), est = estOf(pe);
+  const ok = x => { const st = x.st; if (!(st && st.sh > 0) || st.shEst || st.sh < 0.02 || !FV_STD.includes(st.fv)) return false;
+    // compared with its own quarter's Net Profit ÷ EPS (when profitable) and with the nearby median of profitable quarters; a loss EPS is too rounded to judge by: rejected only when neither agrees
+    const rs = [estP(x), medAt(x)].filter(e => e > 0).map(e => st.sh / e); if (!rs.length) return true;
+    if (Math.abs(st.pu - st.fv) < 0.011 && rs.every(r => r < 0.5 || r > 2)) return false;   // face value tagged as the paid-up amount
+    return rs.some(r => r >= 0.3 && r <= 5); };   // wide on purpose: holding companies' consolidated profit includes minority shareholders
+  const doubt = !!(c.st && c.st.sh > 0 && !c.st.shEst && !ok(c)) || !!(c.st && c.st.pu > 0 && !(c.st.fv > 0));
+  let res;
+  if (ok(c)) res = { sh: c.st.sh, src: "filing" };
+  else { const o = [...cs].filter(x => x !== c && ok(x)).sort(near)[0];
+    res = o ? { sh: o.st.sh, src: "filing", from: o.periods[2] } : est ? { sh: est, src: "est", from: pe === c ? null : pe.periods[2] } : { sh: null }; }
+  res.doubt = doubt; shCache.set(k, res); return res;
 }
 
 // ---------- company history across quarters ----------
@@ -1362,33 +1442,51 @@ function historyRaw(d) {
   const rowOf = (e, i) => { const r = {}; ROWS.forEach(([, k]) => r[k] = e[k] ? e[k][i] : null); return r; };
   entries.forEach(e => [0, 1].forEach(i => {
     const p = e.periods[i], row = rowOf(e, i);
-    if (p && !q[p] && ROWS.some(([, k]) => row[k] != null)) q[p] = row;
+    if (p && !q[p] && ROWS.some(([, k]) => row[k] != null)) q[p] = Object.assign(row, { cmp: true });   // a comparison column: saved already split-adjusted
   }));
   // A quarter's own card wins field by field: where it has no figure (e.g. no Net Profit read), the Screener / earlier value stays.
   entries.forEach(e => { const p = e.periods[2]; if (!p) return; const own = rowOf(e, 2), old = q[p] || {};
     ROWS.forEach(([, k]) => { if (own[k] == null && old[k] != null) own[k] = old[k]; }); q[p] = own; });
-  return splitAdjust(Object.keys(q).sort((a, z) => qRank(z) - qRank(a)).map(p => ({ p, ...q[p] })));
+  // Today's share count, to anchor the split check: the latest filing's paid-up ÷ face value, when the page trusts it.
+  const last = entries[entries.length - 1], sc = last && last.st && last.st.sh > 0 && !last.st.shEst ? shareCount(last) : null;
+  return splitAdjust(Object.keys(q).sort((a, z) => qRank(z) - qRank(a)).map(p => ({ p, ...q[p] })), sc && sc.src === "filing" && !sc.from ? sc.sh : null);
 }
 // Share splits and bonus issues: EPS falls overnight while the business is unchanged, and older quarters (Screener, old filings)
 // are not restated. Implied share count = Net Profit ÷ EPS; when it jumps 1.5× or more (or falls to 2/3 or less) between two
 // quarters, every older EPS is rescaled to today's share count. Smaller changes (IPO, QIP, ESOPs) stay as real dilution.
 // Only quarters with Net Profit of at least ₹1 Cr and EPS of at least ₹0.05, same sign, are used to read the share count.
-function splitAdjust(rows) {   // rows: newest first
-  const sh = r => r.np != null && r.eps != null && Math.abs(r.np) >= 5 && Math.abs(r.eps) >= 0.05 && Math.sign(r.np) === Math.sign(r.eps) ? r.np / r.eps : null;
-  const raw = rows.map(sh), valid = raw.map((v, i) => v == null ? -1 : i).filter(i => i >= 0);
-  // factor per row: a jump between two neighbouring valid quarters counts only if the quarter beyond confirms the new level (within 25%)
-  const fac = rows.map(() => 1); let f = 1, vi = 0;
-  for (let i = 0; i < rows.length; i++) {
-    if (raw.at(i) != null) {
-      const pos = valid.indexOf(i), prev = pos > 0 ? valid.at(pos - 1) : -1, next = pos + 1 < valid.length ? valid.at(pos + 1) : -1;
-      if (prev >= 0) {
-        const k = raw.at(prev) / raw.at(i), confirmed = next < 0 || Math.abs(raw.at(next) / raw.at(i) - 1) < 0.25;
-        if ((k >= 1.5 || k <= 1 / 1.5) && confirmed) f *= k;
-      }
-    }
-    fac[i] = f;
+function splitAdjust(rows, filed) {   // rows: newest first; filed = today's share count from the latest filing, if trusted
+  // Implied share count = Net Profit ÷ EPS, read only from profitable quarters (NP ₹5 Cr+, EPS ₹0.05+). Today's level is the newest
+  // quarter's, confirmed by the latest filing's share count (or, without one, by the quarter before it); unconfirmed = no adjustment. An older run of quarters whose level differs from today's by a clean split / bonus ratio (1.5, 2, 2.5, 3, 4, 5, 6,
+  // 10, 20, within 5%) has its EPS rescaled, when it is a real run: two quarters or more, or a single NSE filing that sits next to
+  // Screener history (which is already adjusted). A run followed, further back, by NSE filings at today's level is a reporting error,
+  // not a split, and is left alone; so are mergers, IPOs and QIPs (not clean ratios). Loss quarters take the factor of their neighbour.
+  const CLEAN = [1.5, 2, 2.5, 3, 4, 5, 6, 10, 20];
+  const sh = r => r.np != null && r.eps != null && r.np >= 5 && r.eps >= 0.05 ? r.np / r.eps : null;
+  const adjSrc = r => !!(r.bf || r.cmp);   // Screener history and saved comparison columns are already adjusted
+  const vi = rows.map((r, i) => sh(r) == null ? -1 : i).filter(i => i >= 0);
+  const fac = rows.map(() => 1);
+  if (vi.length >= 2) {
+    const near = (a, b) => Math.max(a, b) / Math.min(a, b) <= 1.2, a0 = sh(rows[vi[0]]), a1 = sh(rows[vi[1]]);
+    // today's level: the latest filing's share count if it agrees with the newest quarter, else the newest two quarters if they agree
+    const cleanOf = k => { const kk = k >= 1 ? k : 1 / k; return CLEAN.find(x => Math.abs(kk / x - 1) <= 0.05); };
+    const L = filed ? (Math.max(filed, a0) / Math.min(filed, a0) <= 1.1 ? a0 : null) : near(a0, a1) ? (a0 + a1) / 2 : null;
+    const segs = []; if (L) vi.forEach(i => { const v = sh(rows[i]), g = segs[segs.length - 1]; if (g && near(sh(rows[g[0]]), v)) g.push(i); else segs.push([i]); });
+    segs.forEach((g, n) => {
+      const S = sh(rows[g[0]]); if (near(S, L)) return;
+      const k = L / S, c = cleanOf(k); if (!c) return;
+      const older = segs.slice(n + 1);
+      if (older.some(o => near(sh(rows[o[0]]), L) && o.some(i => !adjSrc(rows[i])))) return;   // filings return to today's level: an error, not a split
+      if (g.length < 2 && (k < 1 || adjSrc(rows[g[0]]) || (older.length && !older[0].every(i => adjSrc(rows[i]))))) return;   // one quarter alone: only a normal split / bonus next to Screener history
+      if (g.every(i => adjSrc(rows[i]))) return;
+      g.forEach(i => { if (!adjSrc(rows[i])) fac[i] = k >= 1 ? c : 1 / c; });
+    });
+    // quarters without a reading (losses, small profits) take the factor of the nearest quarter that has one, newer first
+    rows.forEach((r, i) => { if (sh(r) != null || adjSrc(r)) return; let best = null;
+      vi.forEach(j => { if (best == null || Math.abs(j - i) < Math.abs(best - i) || (Math.abs(j - i) === Math.abs(best - i) && j < best)) best = j; });
+      if (best != null && !adjSrc(rows[best])) fac[i] = fac[best]; });
   }
-  return rows.map((r, i) => fac.at(i) !== 1 && r.eps != null ? Object.assign({}, r, { eps: Math.round(r.eps / fac.at(i) * 100) / 100, epsRaw: r.eps, epsAdj: true }) : r);
+  return rows.map((r, i) => fac[i] !== 1 && r.eps != null ? Object.assign({}, r, { eps: Math.round(r.eps / fac[i] * 100) / 100, epsRaw: r.eps, epsAdj: true }) : r);
 }
 // Trend bars for one measure. Both charts use the same quarters (r), so their bars line up;
 // each has its own scale. Quarter labels are drawn under the bottom chart only.
@@ -1506,7 +1604,7 @@ function finYears(d) {
   const byP = Object.fromEntries(historyOf(d).map(r => [r.p, r])), byC = new Map(cards.map(c => [c.periods[2], c]));
   const sum4 = (q4, k) => { let t = 0; for (let i = 0; i < 4; i++) { const r = byP[prevQ(q4, i)]; if (!r || r[k] == null) return null; t += r[k]; } return t; };
   const finSum = q4 => { let t = 0; for (let i = 0; i < 4; i++) { const c = byC.get(prevQ(q4, i)); if (!c || !c.st || c.st.fin == null) return null; t += c.st.fin; } return t; };
-  const shOf = c => c && c.st && c.st.sh > 0 ? c.st.sh : c && c.np && c.eps && c.np[2] >= 1 && c.eps[2] > 0 ? c.np[2] / c.eps[2] : null;   // crore shares
+  const shOf = c => c ? shareCount(c).sh : null;   // crore shares (see shareCount)
   const P = allPrices() || {}, sym = String(d.symbol || "").toUpperCase(), yrs = [];
   const q4s = [...new Set([...Object.keys(byP), ...byC.keys()])].filter(q => /^Q4 /.test(q) && qRank(q) <= Q).sort((a, z) => qRank(a) - qRank(z));
   q4s.forEach(q4 => {
@@ -1524,7 +1622,7 @@ function finYears(d) {
   });
   // TTM: the last 4 quarters up to this card
   const tq = d.periods[2], ts = sum4(tq, "sales"), tn = sum4(tq, "np"), ps = sum4(prevQ(tq, 4), "sales"), pn = sum4(prevQ(tq, 4), "np");
-  const v = valuation(d), lastC = [...byC.values()].sort((a, z) => qRank(z.periods[2]) - qRank(a.periods[2])).find(c => c.st && c.st.sh > 0) || byC.get(tq);
+  const v = valuation(d), lastC = byC.get(tq) || [...byC.values()].sort((a, z) => qRank(z.periods[2]) - qRank(a.periods[2]))[0];
   const now = v && v.pe != null && v.pe > 0 ? { lab: "Now", pe: v.pe } : null;
   // P/E at each stored results-season price (Add prices keeps one per quarter): that price ÷ the 4 quarters' EPS to that quarter
   const qpx = {};   // quarter -> price: the quarter-end close if loaded, else the price stored that results season
@@ -1536,9 +1634,7 @@ function finYears(d) {
     ms: v && v.price && shOf(lastC) && ts > 0 ? v.price * shOf(lastC) / ts : null };
   // Mcap / Sales at each quarter end: price × shares ÷ the 4 quarters' sales to that quarter
   const shAt = q => { const cs = [...byC.values()].filter(c => qRank(c.periods[2]) <= qRank(q)).sort((a, z) => qRank(z.periods[2]) - qRank(a.periods[2]));
-    const w = cs.find(c => c.st && c.st.sh > 0); if (w) return w.st.sh;
-    const later = [...byC.values()].filter(c => c.st && c.st.sh > 0).sort((a, z) => qRank(a.periods[2]) - qRank(z.periods[2]))[0];   // before the first filing: its share count
-    return later ? later.st.sh : shOf(byC.get(q)) || shOf(cs[0]); };
+    return shOf(byC.get(q) || cs[0] || lastC); };   // shareCount falls back to the nearest good filing figure, then the estimate
   const qms = Object.entries(qpx).filter(([q]) => qRank(q) <= Q).map(([q, px]) => { const s4 = sum4(q, "sales"), sh = shAt(q); return s4 > 0 && sh ? { lab: q.replace(" FY", "'"), r: qRank(q), ms: px * sh / s4 } : null; })
     .filter(Boolean).sort((a, z) => a.r - z.r).slice(-12);
   // ROE / ROCE / ROA every half-year (Mar, Sep): the 4 quarters' profit to that date ÷ the balance sheet on that date
@@ -1855,6 +1951,51 @@ function finalKeep(d) {
   if (pes.length >= 2) { const med = pes[pes.length >> 1]; if (v.pe > 1.3 * med) return false; }
   return true;
 }
+// ---------- From the NSE filings: cost structure, segments, capex & cash (quarters across, oldest left, up to this card) ----------
+function fCards(d, ok, n = 6) { const Q = qRank(d.periods[2]); return cardsOfCompany(companyKey(d)).filter(c => qRank(c.periods[2]) <= Q && c.st && ok(c.st, c)).slice(-n); }
+function xTable(cls, title, cols, rows, note) {
+  if (!cols.length || !rows.length) return "";
+  const last = cols.length;
+  return `<div class="xsub ${cls}"><div class="tlabel">${title}</div><div style="overflow-x:auto"><table><tr><th></th>${cols.map((c, i) => `<th${i === last - 1 ? ' class="cq"' : ""}>${c}</th>`).join("")}</tr>` +
+    rows.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map((v, i) => `<td${i === last - 1 ? ' class="cq"' : ""}>${v}</td>`).join("")}</tr>`).join("") + `</table></div>${note ? `<div class="xn">${note}</div>` : ""}</div>`;
+}
+const pct1 = v => v == null || !isFinite(v) ? "—" : v.toFixed(1) + "%";
+function costHtml(d) {
+  const cs = fCards(d, (st, c) => (st.rm != null || st.emp != null || st.oth != null) && c.sales && c.sales[2] > 0); if (!cs.length) return "";
+  const r = (l, k) => cs.some(c => c.st[k]) ? [[l, ...cs.map(c => c.st[k] == null ? "—" : pct1(c.st[k] / c.sales[2] * 100))]] : [];   // a line that is nil in every quarter is left out
+  return xTable("cost", "COST STRUCTURE · % OF SALES", cs.map(c => esc(c.periods[2])),
+    [...r("Raw material", "rm"), ...r("Employee cost", "emp"), ...r("Other expenses", "oth"), ["Operating margin (OPM)", ...cs.map(c => c.opm ? pct1(c.opm[2]) : "—")]],
+    "Raw material = materials consumed + goods bought for resale ± change in inventories.");
+}
+function segHtml(d) {
+  const cs = fCards(d, st => st.seg && st.seg.length >= 2, 5); if (!cs.length) return "";
+  const cur = cs[cs.length - 1], Q = cur.periods[2], all = cardsOfCompany(companyKey(d));
+  const yc = all.find(c => c.periods[2] === prevQ(Q, 4) && c.st && c.st.seg), key = n => n.toLowerCase();
+  const find = (c, n) => ((c.st && c.st.seg) || []).find(x => key(x[0]) === key(n));
+  const tot = cur.st.seg.reduce((t, x) => t + (x[1] > 0 ? x[1] : 0), 0);
+  const rows = cur.st.seg.map(([n, rv, pr]) => { const y = yc && find(yc, n), g = y && y[1] > 0 && rv != null ? (rv / y[1] - 1) * 100 : null;
+    return [esc(n), ...cs.map(c => { const x = find(c, n); return x && x[1] != null ? fmt(x[1]) : "—"; }),
+      rv > 0 && pr != null ? pct1(pr / rv * 100) : "—", tot > 0 && rv > 0 ? pct1(rv / tot * 100) : "—",
+      g == null ? "–" : `<span class="${g >= 0 ? "pos" : "neg"}">${g >= 0 ? "+" : ""}${g.toFixed(1)}%</span>`]; });
+  return xTable("seg", "SEGMENTS · REVENUE (₹ CRORE)", [...cs.map(c => esc(c.periods[2])), `Margin<br><small>${esc(Q)}</small>`, `Share<br><small>${esc(Q)}</small>`, `YoY<br><small>${esc(Q)}</small>`], rows,
+    "Margin = segment result before interest and tax ÷ segment revenue. Segment names are as the company reports them.");
+}
+function capHtml(d) {
+  const cs = fCards(d, st => st.ppe != null || st.cwip != null || st.cash != null || st.capex != null, 6); if (!cs.length) return "";
+  const v = (c, k) => c.st[k] == null ? "—" : fmt(c.st[k]);
+  const nd = c => { const st = c.st; if (st.debt == null) return "—";   // borrowings are read for companies only (not banks / NBFCs)
+    const x = (st.debt || 0) - (st.cash || 0) - (st.cinv || 0);
+    return x < 0 ? `<span class="pos">Net cash ${fmt(-x)}</span>` : `<span class="neg">${fmt(x)}</span>`; };
+  return xTable("cap", "CAPEX & CASH (₹ CRORE) · FROM THE MAR / SEP FILINGS", cs.map(c => `${esc(qMonth(c.periods[2]))}<br><small>${esc(c.periods[2])}</small>`), [
+    ["Plant & equipment", ...cs.map(c => v(c, "ppe"))],
+    ["Capital work-in-progress", ...cs.map(c => v(c, "cwip"))],
+    ["Capex spent", ...cs.map(c => c.st.capex == null ? "—" : `${fmt(c.st.capex)} <small>${/^Q4/.test(c.periods[2]) ? "12M" : /^Q2/.test(c.periods[2]) ? "6M" : ""}</small>`)],
+    ["Cash + bank balances", ...cs.map(c => v(c, "cash"))],
+    ["Current investments", ...cs.map(c => v(c, "cinv"))],
+    ...(cs.some(c => c.st.debt != null) ? [["Net debt (debt − cash − investments)", ...cs.map(nd)]] : [])],
+    "Capex spent is for the year to date: 6 months in the Sep filing, 12 months in the Mar filing. Rising work-in-progress means new capacity is being built.");
+}
+
 function historyHtml(d) {
   const rows = historyOf(d);
   const byP = Object.fromEntries(rows.map(r => [r.p, r]));
@@ -1880,6 +2021,7 @@ function historyHtml(d) {
     <div style="overflow-x:auto"><table class="htable" style="min-width:640px;table-layout:fixed"><tr><th>Quarter</th><th>Sales</th><th>Sales YoY (%)</th><th>Operating Profit</th><th>Operating Profit YoY (%)</th><th>OPM (%)</th><th>Net Profit</th><th>NP YoY</th></tr>${tr}</table></div>
     ${growthChart(d, rows)}
     ${fy ? `<div class="fy">${fy}</div>` : ""}
+    ${costHtml(d)}${segHtml(d)}${capHtml(d)}
     ${debtHtml(d)}
     ${returnsHtml(d)}
     <div class="hnote">${rows.length} quarters stored. Full-year totals appear once all four quarters of a year are in.</div></div>`;
@@ -1910,7 +2052,7 @@ function cardsFor(Q) {
   // so a quarter's XBRL added later replaces the copy frozen in this card.
   all.filter(d => d.periods[2] === Q).forEach(d => {
     const byP = Object.fromEntries(historyOf(d).map(r => [r.p, r])), v = Object.assign({}, d);
-    ROWS.forEach(([, k]) => v[k] = [0, 1].map(i => { const r = byP[d.periods[i]]; return r ? (r[k] ?? null) : (d[k] ? d[k][i] : null); }).concat([d[k] && d[k][2] != null ? d[k][2] : (byP[d.periods[2]] || {})[k] ?? null]));   // blanks filled from Screener
+    ROWS.forEach(([, k]) => v[k] = [0, 1].map(i => { const r = byP[d.periods[i]]; return r ? (r[k] ?? null) : (d[k] ? d[k][i] : null); }).concat([k === "eps" && (byP[d.periods[2]] || {}).epsAdj ? byP[d.periods[2]].eps : d[k] && d[k][2] != null ? d[k][2] : (byP[d.periods[2]] || {})[k] ?? null]));   // blanks filled from Screener; EPS split-adjusted like the history
     out.push(v); seen.add(companyKey(d));
   });
   all.slice().sort((a, z) => qRank(a.periods[2]) - qRank(z.periods[2])).forEach(d => meta.set(companyKey(d), d));   // latest card gives name
@@ -2022,7 +2164,7 @@ function strText() {
 function render() {
   // Rebuild the derived caches only when the data or the settings they depend on change, not on every keystroke.
   const sig = dataVer + "|" + gKey + "|" + JSON.stringify(stLevels());
-  if (sig !== renderSig) { mCache = new Map(); sCache = new Map(); hCache = new Map(); brkCache.clear(); fCache = new Map(); cfCache.clear(); gCache.clear(); qualCache.clear(); vdCache.clear(); renderSig = sig; }
+  if (sig !== renderSig) { mCache = new Map(); sCache = new Map(); hCache = new Map(); brkCache.clear(); shCache.clear(); fCache = new Map(); cfCache.clear(); gCache.clear(); qualCache.clear(); vdCache.clear(); renderSig = sig; }
   // Dropdown: the latest quarter and the three before it (older quarters are rebuilt from history).
   const latestQ = allData().map(d => d.periods[2]).sort((a, z) => qRank(z) - qRank(a))[0];
   const qs = latestQ ? [0, 1, 2, 3].map(i => prevQ(latestQ, i)) : [];
@@ -2195,7 +2337,7 @@ function xbrlFacts(text) {
   for (const c of doc.getElementsByTagNameNS("*", "context")) {
     const g = n => { const e = c.getElementsByTagNameNS("*", n)[0]; return e ? e.textContent.trim() : null; };
     const dim = c.getElementsByTagNameNS("*", "explicitMember").length + c.getElementsByTagNameNS("*", "typedMember").length > 0;
-    ctx[c.getAttribute("id")] = { s: g("startDate"), e: g("endDate") || g("instant"), dim };
+    ctx[c.getAttribute("id")] = { id: c.getAttribute("id"), s: g("startDate"), e: g("endDate") || g("instant"), dim };
   }
   const F = {};
   for (const el of doc.documentElement.children) {
@@ -2279,7 +2421,35 @@ function xbrlEntry(text) {
   // Shares (crore) = paid-up equity capital ÷ face value, from every filing.
   const anyV = n => { const f = (F[n] || []).find(f => !f.c.dim); return f ? num(f) : null; };
   const pu = anyV("PaidUpValueOfEquityShareCapital"), fv = anyV("FaceValueOfEquityShareCapital");
-  if (pu > 0 && fv > 0) st.sh = Math.round(pu / fv / 1e5) / 100;
+  if (pu > 0) st.pu = Math.round(pu / 1e5) / 100; if (fv > 0) st.fv = fv;   // paid-up capital in crore, face value in ₹ (kept even if the other is missing)
+  if (pu > 0 && fv > 0) st.sh = Math.round(pu / fv / 1e5) / 100;   // shares in crore
+  // For projections (saved only; lines a filing does not carry stay out):
+  //  rm = raw material (materials consumed + purchases of stock-in-trade + change in inventories), emp = employee cost,
+  //  oth = other expenses, dep = depreciation (all for the quarter); ppe = property, plant & equipment, cwip = capital work-in-progress,
+  //  cash = cash + other bank balances, cinv = current investments (at the period end); capex = PPE bought, for the cash-flow
+  //  period (half-year in Sep, full year in Mar); seg = reportable segments [name, revenue, result before interest & tax] for the quarter.
+  const cr2 = v => v == null ? null : cr(v);
+  if (!half && !bank) {
+    const rmP = ["CostOfMaterialsConsumed", "PurchasesOfStockInTrade", "ChangesInInventoriesOfFinishedGoodsWorkInProgressAndStockInTrade"].map(qv);
+    if (rmP.some(v => v != null)) st.rm = cr(rmP.reduce((t, v) => t + (v || 0), 0));
+    const emp = qv("EmployeeBenefitExpense"), oth = qv("OtherExpenses"), dpv = T.dep.map(qv).find(v => v != null);
+    if (emp != null) st.emp = cr(emp); if (oth != null) st.oth = cr(oth); if (dpv != null) st.dep = cr(dpv);
+  }
+  if (!bank) {
+    const ppe = atEnd("PropertyPlantAndEquipment"), cwip = atEnd("CapitalWorkInProgress"), capex = lv("PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities");
+    const cash = [atEnd("CashAndCashEquivalents"), atEnd("BankBalanceOtherThanCashAndCashEquivalents")], cinv = atEnd("CurrentInvestments");
+    if (ppe != null) st.ppe = cr2(ppe); if (cwip != null) st.cwip = cr2(cwip); if (capex != null) st.capex = cr(Math.abs(capex));
+    if (cash.some(v => v != null)) st.cash = cr(cash.reduce((t, v) => t + (v || 0), 0)); if (cinv != null) st.cinv = cr2(cinv);
+  }
+  if (!half && /multi/i.test(str(["IsCompanyReportingMultisegmentOrSingleSegment"]))) {
+    const nm = {}; (F.DescriptionOfReportableSegment || []).forEach(f => { if (f.c.id) nm[f.c.id] = f.t.replace(/\s+/g, " ").trim(); });
+    const segs = new Map(), inQd = f => f.c.dim && f.c.s === qc.s && f.c.e === qc.e && nm[f.c.id];
+    const put = (tag, i) => (F[tag] || []).filter(inQd).forEach(f => { const n = nm[f.c.id], v = num(f); if (v == null) return;
+      const k = n.toLowerCase(), o = segs.get(k) || segs.set(k, [n, null, null]).get(k); if (o[i] == null) o[i] = cr(v); });
+    put("SegmentRevenue", 1); put("SegmentProfitLossBeforeTaxAndFinanceCosts", 2);
+    const list = [...segs.values()].filter(x => !/^unallocated|^eliminat|^inter.?segment|^less\b/i.test(x[0]) && (x[1] || x[2]));
+    if (list.filter(x => x[1] > 0).length >= 2) st.seg = list;   // a real split: two or more segments with revenue
+  }
   // Balance-sheet lines (Mar / Sep filings) and full-year figures (Mar filings) for Returns & efficiency.
   if (!bank && !nbfc && eqv != null) {
     const ast = atEnd("Assets"), inv = atEnd("Inventories"), rec = atEnd("TradeReceivablesCurrent"), pay = atEnd("TradePayablesCurrent");
@@ -2425,7 +2595,7 @@ function backfillNotice(symbol, basis, out) {
 // ---------- whole XBRL folder (NSE XBRL FETCHER: <folder>\nse_xbrl_<SYMBOL>_…\xml\*.xml) ----------
 // Every .xml is read; one file per company + basis + quarter (a Revision beats an Original). Files with no problems are added
 // straight away; files with problems, half-year files that cannot be worked out, and unreadable files wait in the review box.
-async function addFolder(files) {
+async function addFolder(files, onlyExisting = false) {
   const xs = [...files].filter(f => /\.(xml|xbrl)$/i.test(f.name)), note = document.getElementById("bfline");
   clearTimeout(bfTimer); note.hidden = false;
   const best = new Map(), errs = []; let dup = 0, n = 0;
@@ -2435,6 +2605,25 @@ async function addFolder(files) {
     const k = `${x.symbol}|${x.basis}|${x.q}`.toLowerCase(), rev = /revision/i.test(f.name), o = best.get(k);
     if (o) { dup++; if (o.rev && !rev) continue; }
     best.set(k, { x, f, rev });
+  }
+  // Refresh: each filing fills blank figures only on the stored card with the same company, basis and quarter (no one-basis rule here). Nothing stored is overwritten; no cards are added.
+  if (onlyExisting) {
+    const have = new Map(allData().map(d => [companyKey(d) + "#" + d.periods[2], d]));
+    const upd = []; let notIn = 0, same = 0;
+    best.forEach(({ x }) => {
+      const c = have.get(companyKey({ symbol: x.symbol, name: x.name, basis: x.basis }) + "#" + x.q);
+      if (!c) { notIn++; return; }
+      const st = Object.assign({}, c.st || {}); let filled = false;
+      if (st.shEst && x.st && x.st.sh > 0) { delete st.sh; delete st.shEst; }   // a saved estimate gives way to the filing figure
+      Object.keys(x.st || {}).forEach(k => { if (st[k] == null && x.st[k] != null && x.st[k] !== "") { st[k] = x.st[k]; filled = true; } });
+      if (!filled) { same++; return; }
+      upd.push(Object.assign({}, c, { st }));
+    });
+    const saved = upd.length ? addEntries(upd, []) : true;
+    note.innerHTML = `<b>Refresh XBRL folder:</b> ${xs.length} files read · <b>${upd.length}</b> card${upd.length === 1 ? "" : "s"} updated · ${same} already complete · ${notIn} skipped (no matching card: not in your data, or the other basis)` +
+      (errs.length ? ` · ${errs.length} unreadable` : "") + ". " +
+      (!upd.length ? "Nothing to save." : saved ? "Click <b>Save data file</b> to keep them." : "<b>Browser storage is full: click Save data file now</b>, before closing this page.");
+    quarter = null; render(); return;
   }
   // One basis per company: the basis already stored for that symbol; for a new company, Consolidated when both are in the folder.
   const storedBasis = new Map();
@@ -2602,10 +2791,34 @@ function saveFile() {
   // Comparison columns are written from history, so a replaced Screener figure is not kept as a copy inside a card.
   const data = allData().sort((a, z) => qRank(z.periods[2]) - qRank(a.periods[2])).map(d => {
     const byP = Object.fromEntries(historyOf(d).map(r => [r.p, r])), v = Object.assign({}, d);
-    ROWS.forEach(([, k]) => v[k] = [0, 1].map(i => { const r = byP[d.periods[i]]; return r ? (r[k] ?? null) : (d[k] ? d[k][i] : null); }).concat([d[k] && d[k][2] != null ? d[k][2] : (byP[d.periods[2]] || {})[k] ?? null]));   // blanks filled from Screener
+    ROWS.forEach(([, k]) => v[k] = [0, 1].map(i => { const r = byP[d.periods[i]]; return r ? (r[k] ?? null) : (d[k] ? d[k][i] : null); }).concat([k === "eps" && (byP[d.periods[2]] || {}).epsAdj ? byP[d.periods[2]].eps : d[k] && d[k][2] != null ? d[k][2] : (byP[d.periods[2]] || {})[k] ?? null]));   // blanks filled from Screener; EPS split-adjusted like the history
+    if (d.eps && v.eps && d.eps[2] != null && v.eps[2] !== d.eps[2]) v._epsFiled = d.st && d.st.epsFiled != null ? d.st.epsFiled : d.eps[2];
     return v;
   });
-  window.BACKFILL_DATA = bfOut; bfCache = null; hCache = new Map(); brkCache.clear(); dataVer++;
+  // Share count as the page uses it (other pages read this file): sh = the count used for market cap; shEst = true when it is
+  // Net Profit ÷ EPS. A filing figure the page rejected (impossible face value, unit slip) is not written: its pu / fv are dropped.
+  const sh = {};
+  allData().forEach(d => { const c = shareCount(d), st = d.st || {};
+    if (!c.sh) { if (st.shEst) sh[keyOf(d)] = { sh: undefined, shEst: undefined }; return; }
+    const v = Math.round(c.sh * 100) / 100;
+    if (c.src === "est") sh[keyOf(d)] = { sh: v, shEst: true, drop: st.sh > 0 && !st.shEst };
+    else if (c.from) sh[keyOf(d)] = { sh: undefined, shEst: undefined, drop: st.sh > 0 && !st.shEst };   // borrowed from the nearest good filing: worked out again on load
+    else sh[keyOf(d)] = { shEst: undefined }; });
+  // Valuation exactly as each card shows it (other pages read this instead of working it out again):
+  // px = price used and pxDate its date (that quarter's results-season price if stored, else the latest), eps4 = EPS of the last
+  // 4 quarters (split-adjusted), pe = px ÷ eps4 (null for a loss), eg = 4-quarter EPS growth % YoY, gAdj = the growth PEG uses
+  // (lower of 1-year and 2-year yearly growth, capped at 40), peg, sh = share count used, mcap = px × sh (₹ cr),
+  // sales4 = sales of the last 4 quarters, ms = mcap ÷ sales4, grade / score = Quarterly Earnings Strength.
+  const val = {}, r2 = x => x == null || !isFinite(x) ? null : Math.round(x * 100) / 100;
+  allData().forEach(d => { const v = valuation(d), c = shareCount(d), f = fosOf(d), h = Object.fromEntries(historyOf(d).map(r => [r.p, r]));
+    let s4 = 0; for (let i = 0; i < 4; i++) { const r = h[prevQ(d.periods[2], i)]; if (!r || r.sales == null) { s4 = null; break; } s4 += r.sales; }
+    const o = {};
+    if (v) Object.assign(o, { px: v.price, pxDate: v.asOf, eps4: r2(v.eps), pe: r2(v.pe), eg: v.g && v.g.kind === "num" ? r2(v.g.val) : null, gAdj: r2(v.gAdj), peg: r2(v.peg) });
+    if (v && c.sh) { o.mcap = Math.round(v.price * c.sh); if (s4 > 0) { o.sales4 = r2(s4); o.ms = r2(v.price * c.sh / s4); } }
+    if (f && f.score != null) { o.grade = f.grade; o.score = f.score; }
+    Object.keys(o).forEach(k => o[k] == null && delete o[k]);
+    if (Object.keys(o).length) val[keyOf(d)] = o; });
+  window.BACKFILL_DATA = bfOut; bfCache = null; hCache = new Map(); brkCache.clear(); shCache.clear(); dataVer++;
   const note = document.getElementById("bfline");
   note.innerHTML = `<b>Saved.</b> ${dropped} Screener quarter${dropped === 1 ? "" : "s"} replaced by XBRL ${dropped === 1 ? "was" : "were"} dropped.`;
   note.hidden = false; clearTimeout(bfTimer); bfTimer = setTimeout(() => { note.hidden = true; }, 5000);
@@ -2617,7 +2830,11 @@ function saveFile() {
       if (d.bank) o.bank = true;
       if (d.derived) o.derived = d.derived;
       ROWS.forEach(([, k]) => o[k] = d[k]);
-      if (d.st) o.st = d.st;
+      if (d.st || sh[keyOf(d)]) o.st = Object.assign({}, d.st || {}, sh[keyOf(d)] || {});
+      if (d._epsFiled != null) o.st = Object.assign(o.st || {}, { epsFiled: d._epsFiled });   // EPS as filed, before the split / bonus adjustment
+      if (val[keyOf(d)]) o.val = val[keyOf(d)];
+      if (o.st && o.st.drop) { delete o.st.pu; delete o.st.fv; delete o.st.drop; }
+      Object.keys(o.st || {}).forEach(k => o.st[k] === undefined && delete o.st[k]);
       return "  " + JSON.stringify(o);
     }).join(",\n") + "\n];\n" +
     "// Screener backfill (one-time history), by symbol|basis and quarter.\n" +
@@ -2698,6 +2915,7 @@ document.getElementById("search").addEventListener("input", e => { search = e.ta
 document.getElementById("quarter").addEventListener("change", e => { quarter = e.target.value; render(); });
 document.getElementById("files").addEventListener("change", e => { addFiles(e.target.files); e.target.value = ""; });
 document.getElementById("xfolder").addEventListener("change", e => { const f = [...e.target.files]; e.target.value = ""; addFolder(f); });
+document.getElementById("xrefresh").addEventListener("change", e => { const f = [...e.target.files]; e.target.value = ""; addFolder(f, true); });
 document.getElementById("save").addEventListener("click", saveFile);
 document.getElementById("csvfiles").addEventListener("change", e => { addFiles(e.target.files); e.target.value = ""; });
 document.getElementById("pricefile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) f.text().then(t => addPriceCsv(t, f.name)); });
