@@ -11,7 +11,7 @@
   :root { --ink:#111; --muted:#777; --line:#cfd3da; --card:#f5f6f8; --up:#2e9e5b; --down:#d64545; --flag:#fff1b8; --accent:#1f4e9c; }
   * { box-sizing:border-box; }
   body { margin:0; padding:24px 16px; font-family:"Segoe UI",Arial,sans-serif; color:var(--ink); background:#fff; }
-  .wrap { max-width:1000px; margin:0 auto; }
+  .wrap { max-width:1240px; margin:0 auto; }
   .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
   h1 { font-size:24px; font-weight:800; margin:0; }
   .title { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
@@ -448,6 +448,17 @@
   .card .shcap.shcap :is(td, th) { color:#365314; } .card .shcap.shcap th, .shcap.shcap .tlabel { color:#4d7c0f; border-bottom-color:#bef264; }
   .shcap.shcap em { color:#4d7c0f; background:#fff; border-color:#bef264; }
   html[data-theme="dark"] .card.card.card .shcap.shcap :is(td, .tlabel) { color:#365314 !important; } html[data-theme="dark"] .card.card.card .shcap.shcap :is(th, .tlabel) { color:#4d7c0f !important; }
+  .qwide { overflow-x:auto; margin:0 0 6px; } .htable.qx { min-width:100%; } .htable.qx th, .htable.qx td { white-space:nowrap; padding-left:10px; }
+  .htable.qx td:first-child { position:sticky; left:0; background:#fff; font-weight:500; padding-right:12px; } .htable.qx tr.b td { font-weight:600; } .htable.qx tr.gy td { font-size:11.5px; }
+  .card .htable.qx :is(td, th) { font-weight:400; } .card .htable.qx td:not(.g) { color:var(--ink); } .htable.qx.yr { min-width:0; width:auto; } .htable.qx.yr :is(td, th):not(:first-child) { min-width:130px; } .card .htable.qx tr.b td, .card .htable.qx td:first-child { font-weight:600; } .card .htable.qx th.cq { font-weight:700; }
+  .htable.qx .cq { background:#eef5fd; } .htable.qx th.cq { color:var(--blue); font-weight:700; }
+  html[data-theme="dark"] .htable.qx td:first-child { background:#131b2e !important; }
+  html[data-theme="dark"] .card.card.card .htable.qx td:not(.g) { color:var(--ink) !important; } html[data-theme="dark"] .card.card.card .htable.qx td.g { color:var(--muted) !important; }
+  html[data-theme="dark"] .card.card.card .htable.qx td.g.up { color:#34d399 !important; } html[data-theme="dark"] .card.card.card .htable.qx td.g.down { color:#f87171 !important; }
+  html[data-theme="dark"] .card.card.card .htable.qx th.cq { color:var(--blue) !important; } html[data-theme="dark"] .htable.qx .cq { background:#1b2742 !important; }
+  .card .htable.qx th:not(.cq) { color:#5b6b7f; font-weight:500; }
+  .qm { display:block; font-size:10px; font-weight:400; color:var(--muted); letter-spacing:0; text-transform:none; margin-top:1px; }
+  html[data-theme="dark"] .qm { color:#8e9ab1 !important; } .shcap .qm, .xsub .qm { color:inherit; opacity:.75; }
 </style>
 <script>try { document.documentElement.dataset.theme = localStorage.getItem("erTheme") || "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
 </head>
@@ -1356,7 +1367,7 @@ function card(d) {
     <div class="name"><span>${esc(d.name)}${d.symbol ? `<span class="sym">${esc(String(d.symbol).toUpperCase())}</span>` : ""}</span><img class="nlogo" src="logo.png" alt="price rythm"></div>${((sc, ic) => sc || ic ? `<div class="sitags">${sc ? `<span class="stag" title="Sector">${ICO_SEC}${esc(sc)}</span>` : ""}${sc && ic && ic !== sc ? `<span class="chev">›</span>` : ""}${ic && ic !== sc ? `<span class="stag" title="Industry">${ICO_IND}${esc(ic)}</span>` : ""}</div>` : "")(secOf(d), indOf(d))}
     ${verdictHtml(d)}
     <div class="tbox"><div class="tlabel">FINANCIALS (₹ CRORE)${historyOf(d).some(r => r.epsAdj && d.periods.includes(r.p)) ? ` <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">· older EPS adjusted for a share split / bonus</span>` : ""}</div>
-    <table><tr><th></th><th>${esc(d.periods[2])}</th><th>${esc(d.periods[1])}</th><th>${esc(d.periods[0])}</th><th>QoQ</th><th>YoY</th></tr>${rows}</table></div>
+    <table><tr><th></th><th>${qLab(d.periods[2])}</th><th>${qLab(d.periods[1])}</th><th>${qLab(d.periods[0])}</th><th>QoQ</th><th>YoY</th></tr>${rows}</table></div>
     ${shareCapHtml(d)}
     <div class="cbar"><span class="cbl"><button class="histbtn" data-h="${esc(ck)}">${open ? "Hide history ▴" : "History ▾"}</button><button class="cmpbtn${cmpList.includes(ck) ? " on" : ""}" data-cmp="${esc(ck)}" title="Add to the side-by-side comparison (up to 4)">${cmpList.includes(ck) ? "✓ In compare" : "Compare +"}</button></span>
       ${!d.view ? `<div class="cfoot admin-only" style="margin:0"><button class="edit" data-e="${esc(keyOf(d))}" title="Edit">✎</button><button class="del" data-k="${esc(keyOf(d))}" title="Remove">×</button></div>`
@@ -1380,7 +1391,7 @@ function shareCapHtml(d) {
       sh: sh ? `<span title="${esc(tip)}">${f2(sh)} Cr</span>` + (est ? ` <em title="${esc(tip)}">est.</em>` : "") : "—", any: !!(sh || st.pu > 0 || st.fv > 0) }; };
   const cs = cols.map(cell); if (!cs.some(x => x.any)) return "";
   const row = (l, k) => `<tr><td>${l}</td>${cs.map(x => `<td>${x[k]}</td>`).join("")}</tr>`;
-  return `<div class="shcap"><div class="tlabel">SHARE CAPITAL</div><table><tr><th></th>${cols.map(c => `<th>${esc(c.periods[2])}</th>`).join("")}</tr>` +
+  return `<div class="shcap"><div class="tlabel">SHARE CAPITAL</div><table><tr><th></th>${cols.map(c => `<th>${qLab(c.periods[2])}</th>`).join("")}</tr>` +
     row("Paid-up equity capital", "pu") + row("Face value", "fv") + row("Number of equity shares", "sh") + `</table></div>`;
 }
 
@@ -1554,6 +1565,9 @@ function histChart(rows, tag = "") {
   return barChart(r, "sales", "SALES TREND (₹ CR)", "#0071bc", false, tag) + barChart(r, "np", "NET PROFIT TREND (₹ CR)", "#009245", true, tag);
 }
 // ---------- Debt: total borrowings and equity from the Mar / Sep (half-year) filings ----------
+// Quarter heading with the month it ended, e.g. Q2 FY27 / Sep 2026 (financial year: Apr 2025 – Mar 2026)
+const qLab = q => `${esc(q)}<small class="qm">${esc(qMonth(q))}</small>`;
+const fyLab = y => { const n = +String(y).slice(-2); return `FY20${String(n).padStart(2, "0")}<small class="qm">Apr ${1999 + n} – Mar ${2000 + n}</small>`; };
 const qMonth = q => ({ 1: "Jun", 2: "Sep", 3: "Dec", 4: "Mar" })[(/Q(\d)/.exec(q) || [])[1]] + " " + (m => m ? (m[1] === "4" ? 2000 + +m[2] : 1999 + +m[2]) : "")(/Q(\d) FY(\d{2})/.exec(q));
 function debtSeries(d) {   // newest first, up to this card's quarter; banks and NBFCs have none
   const Q = qRank(d.periods[2]);
@@ -1963,7 +1977,7 @@ const pct1 = v => v == null || !isFinite(v) ? "—" : v.toFixed(1) + "%";
 function costHtml(d) {
   const cs = fCards(d, (st, c) => (st.rm != null || st.emp != null || st.oth != null) && c.sales && c.sales[2] > 0); if (!cs.length) return "";
   const r = (l, k) => cs.some(c => c.st[k]) ? [[l, ...cs.map(c => c.st[k] == null ? "—" : pct1(c.st[k] / c.sales[2] * 100))]] : [];   // a line that is nil in every quarter is left out
-  return xTable("cost", "COST STRUCTURE · % OF SALES", cs.map(c => esc(c.periods[2])),
+  return xTable("cost", "COST STRUCTURE · % OF SALES", cs.map(c => qLab(c.periods[2])),
     [...r("Raw material", "rm"), ...r("Employee cost", "emp"), ...r("Other expenses", "oth"), ["Operating margin (OPM)", ...cs.map(c => c.opm ? pct1(c.opm[2]) : "—")]],
     "Raw material = materials consumed + goods bought for resale ± change in inventories.");
 }
@@ -1977,7 +1991,7 @@ function segHtml(d) {
     return [esc(n), ...cs.map(c => { const x = find(c, n); return x && x[1] != null ? fmt(x[1]) : "—"; }),
       rv > 0 && pr != null ? pct1(pr / rv * 100) : "—", tot > 0 && rv > 0 ? pct1(rv / tot * 100) : "—",
       g == null ? "–" : `<span class="${g >= 0 ? "pos" : "neg"}">${g >= 0 ? "+" : ""}${g.toFixed(1)}%</span>`]; });
-  return xTable("seg", "SEGMENTS · REVENUE (₹ CRORE)", [...cs.map(c => esc(c.periods[2])), `Margin<br><small>${esc(Q)}</small>`, `Share<br><small>${esc(Q)}</small>`, `YoY<br><small>${esc(Q)}</small>`], rows,
+  return xTable("seg", "SEGMENTS · REVENUE (₹ CRORE)", [...cs.map(c => qLab(c.periods[2])), `Margin<br><small>${esc(Q)}</small>`, `Share<br><small>${esc(Q)}</small>`, `YoY<br><small>${esc(Q)}</small>`], rows,
     "Margin = segment result before interest and tax ÷ segment revenue. Segment names are as the company reports them.");
 }
 function capHtml(d) {
@@ -2016,10 +2030,35 @@ function historyHtml(d) {
   const fy = Object.keys(fys).sort().reverse().filter(y => [1,2,3,4].every(n => fys[y][n] && ["sales", "np"].every(k => fys[y][n][k] != null)))
     .map(y => { const t = k => [1,2,3,4].reduce((s, n) => s + fys[y][n][k], 0);
       return `<span><b>FY20${y}</b>Sales ₹${fmt(t("sales"))} Cr · Net Profit ₹${fmt(t("np"))} Cr</span>`; }).join("");
-  return `<div class="hist">${fosPanel(d)}${stressTimeline(d)}${histChart(rows, idTag(d))}
-    <div class="hlabel">${idTag(d)}<span>QUARTER BY QUARTER (₹ CRORE)</span></div>
-    <div style="overflow-x:auto"><table class="htable" style="min-width:640px;table-layout:fixed"><tr><th>Quarter</th><th>Sales</th><th>Sales YoY (%)</th><th>Operating Profit</th><th>Operating Profit YoY (%)</th><th>OPM (%)</th><th>Net Profit</th><th>NP YoY</th></tr>${tr}</table></div>
-    ${growthChart(d, rows)}
+  // Quarters across, oldest on the left, this card's quarter highlighted
+  const qs = rows.slice().reverse(), cell = (r, k) => { const y = g(r, k); return `<td class="g ${gcls(y)}${r.p === d.periods[2] ? " cq" : ""}">${esc(y.text.replace(/\s*Loss\s+Reduced/i, " LR").replace(/\s*Loss\s+Widened/i, " LW").replace(/Loss\s*→\s*Profit/i, "L→P").replace(/Profit\s*→\s*Loss/i, "P→L"))}</td>`; };
+  const v = (r, f) => `<td class="${r.p === d.periods[2] ? "cq" : ""}">${f}</td>`;
+  const line = (lab, fn, cls) => `<tr class="${cls || ""}"><td>${lab}</td>${qs.map(fn).join("")}</tr>`;
+  const qbq = `<div class="hlabel">${idTag(d)}<span>QUARTER BY QUARTER (₹ CRORE)</span></div>
+    <div class="qwide"><table class="htable qx"><tr><th></th>${qs.map(r => `<th class="${r.p === d.periods[2] ? "cq" : ""}">${qLab(r.p)}</th>`).join("")}</tr>
+    ${line("Sales", r => v(r, fmt(r.sales)), "b")}${line("Sales YoY", r => cell(r, "sales"), "gy")}
+    ${line("Operating Profit", r => v(r, fmt(r.op)), "b")}${line("Operating Profit YoY", r => cell(r, "op"), "gy")}
+    ${line("OPM", r => v(r, fmtK("opm", r.opm)))}
+    ${line("Net Profit", r => v(r, fmt(r.np)), "b")}${line("Net Profit YoY", r => cell(r, "np"), "gy")}</table></div>`;
+  // Year by year: financial years with all four quarters stored, oldest on the left, then the last 4 quarters (TTM)
+  const yrs = Object.keys(fys).sort().filter(y => [1,2,3,4].every(n => fys[y][n])).map(y => { const t = k => [1,2,3,4].every(n => fys[y][n][k] != null) ? [1,2,3,4].reduce((s, n) => s + fys[y][n][k], 0) : null;
+    return { p: "FY" + y, sales: t("sales"), op: t("op"), np: t("np"), eps: t("eps") }; });
+  const t4 = k => { let t = 0; for (let i = 0; i < 4; i++) { const r = byP[prevQ(d.periods[2], i)]; if (!r || r[k] == null) return null; t += r[k]; } return t; };
+  if (!/^Q4 /.test(d.periods[2]) && t4("sales") != null) yrs.push({ p: "TTM", ttm: true, sales: t4("sales"), op: t4("op"), np: t4("np"), eps: t4("eps") });
+  yrs.forEach(y => { y.opm = y.sales && y.op != null ? Math.round(y.op / y.sales * 1000) / 10 : null; });
+  const yg = (i, k) => { if (!i) return { kind: "na", text: "–" }; const a = yrs[i - 1], b = yrs[i]; if (b.ttm) { let t = 0; for (let j = 4; j < 8; j++) { const r = byP[prevQ(d.periods[2], j)]; if (!r || r[k] == null) return { kind: "na", text: "–" }; t += r[k]; } return growth(t, b[k]); } return growth(a[k], b[k]); };
+  const ycell = (i, k) => { const y = yg(i, k); return `<td class="g ${gcls(y)}${yrs[i].ttm ? " cq" : ""}">${esc(y.text.replace(/Loss\s*→\s*Profit/i, "L→P").replace(/Profit\s*→\s*Loss/i, "P→L"))}</td>`; };
+  const yv = (y, f) => `<td class="${y.ttm ? "cq" : ""}">${f}</td>`, yline = (lab, fn, cls) => `<tr class="${cls || ""}"><td>${lab}</td>${yrs.map(fn).join("")}</tr>`;
+  const ybY = yrs.length >= 2 ? `<div class="hlabel">${idTag(d)}<span>YEAR BY YEAR (₹ CRORE)</span></div>
+    <div class="qwide"><table class="htable qx yr"><tr><th></th>${yrs.map(y => `<th class="${y.ttm ? "cq" : ""}">${y.ttm ? `TTM<small class="qm">to ${esc(qMonth(d.periods[2]))}</small>` : fyLab(y.p)}</th>`).join("")}</tr>
+    ${yline("Sales", y => yv(y, fmt(y.sales)), "b")}${yline("Sales growth", (y, i) => ycell(i, "sales"), "gy")}
+    ${yline("Operating Profit", y => yv(y, fmt(y.op)), "b")}${yline("Operating Profit growth", (y, i) => ycell(i, "op"), "gy")}
+    ${yline("OPM", y => yv(y, fmtK("opm", y.opm)))}
+    ${yline("Net Profit", y => yv(y, fmt(y.np)), "b")}${yline("Net Profit growth", (y, i) => ycell(i, "np"), "gy")}
+    ${yline("EPS (₹)", y => yv(y, fmt(y.eps)), "b")}${yline("EPS growth", (y, i) => ycell(i, "eps"), "gy")}</table></div>
+    <div class="hnote" style="margin-top:0">A financial year is shown once all four of its quarters are stored. TTM = the last 4 quarters to ${esc(d.periods[2])}; its growth is vs the 4 quarters before.</div>` : "";
+  return `<div class="hist">${fosPanel(d)}${qbq}${ybY}${stressTimeline(d)}${histChart(rows, idTag(d))}
+
     ${fy ? `<div class="fy">${fy}</div>` : ""}
     ${costHtml(d)}${segHtml(d)}${capHtml(d)}
     ${debtHtml(d)}
