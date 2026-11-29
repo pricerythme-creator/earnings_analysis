@@ -459,6 +459,11 @@
   .card .htable.qx th:not(.cq) { color:#5b6b7f; font-weight:500; }
   .qm { display:block; font-size:10px; font-weight:400; color:var(--muted); letter-spacing:0; text-transform:none; margin-top:1px; }
   html[data-theme="dark"] .qm { color:#8e9ab1 !important; } .shcap .qm, .xsub .qm { color:inherit; opacity:.75; }
+  .peerbtn { margin-left:6px; font:600 11px Inter,sans-serif; padding:1px 8px; border-radius:10px; border:1px solid #cfe0f1; background:#f3f8fd; color:var(--blue); cursor:pointer; vertical-align:1px; }
+  .peertable th { cursor:pointer; white-space:nowrap; font-weight:600; font-size:12px; } .peertable th small { display:block; font-weight:400; font-size:10px; color:var(--muted); } .peertable th.on { color:var(--blue); }
+  .peertable td:not(:first-child), .peertable th:not(:first-child) { text-align:right; } .peertable tr[data-pc] { cursor:pointer; } .peertable tr[data-pc]:hover td { background:#f3f8fd; }
+  .peertable td.cmpl { min-width:200px; max-width:260px; } .peertable { font-size:12.5px; min-width:0; } .peertable td.cmpl b { display:block; text-transform:uppercase; font-size:12.5px; } .peertable td { padding:6px 10px; } .peertable td small { color:var(--muted); font-size:10.5px; } .cmpbox { width:min(1240px, 100%); }
+  html[data-theme="dark"] .peerbtn { background:#18223a !important; color:#4ea1ff !important; border-color:#2c3b5a !important; } html[data-theme="dark"] .peertable tr[data-pc]:hover td { background:#1b2742 !important; }
 </style>
 <script>try { document.documentElement.dataset.theme = localStorage.getItem("erTheme") || "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
 </head>
@@ -1305,7 +1310,7 @@ function groupHtml(data, prev, keyOf, S, what, minN = 0) {   // minN: leave out 
   const x1 = v => v == null ? "–" : v.toFixed(v < 10 ? 2 : 1);
   const lab = what === "sec" ? "Sector" : "Industry", cur = what === "sec" ? fSec : fInd;
   return `<table class="sectable"><tr>${th("name", lab + " (click a row to filter)")}${th("n", "Companies")}${th("a", "Grade A")}${th("b", "Grade B")}${th("share", "A+B share")}${th("dsh", "vs last Q", "Change in A+B share since last quarter, in percentage points")}${th("avg", "Avg strength")}${th("acc", "Accelerating 2Q+")}${th("msy", "Median Sales YoY")}${th("mny", "Median NP YoY", "Median Net Profit YoY (companies with a profit a year ago)")}${th("mpe", "Median P/E")}${th("mpeg", "Median PEG")}</tr>
-    ${rows.map(([k, r]) => `<tr${k === "(none)" ? "" : ` data-${what}="${esc(k)}"`} class="${k === cur ? "on" : ""}"><td>${esc(k === "(none)" ? "(no " + lab.toLowerCase() + ")" : k)}${what === "ind" && r.sec ? `<div class="gsec">${esc(r.sec)}</div>` : ""}</td><td>${r.n}</td><td>${r.a}</td><td>${r.b}</td><td>${Math.round(r.share)}%</td><td class="${cls(r.dsh)}">${r.dsh == null ? "–" : (r.dsh > 0 ? "+" : "") + Math.round(r.dsh) + " pp"}</td><td>${r.avg == null ? "–" : Math.round(r.avg)}</td><td>${r.acc}</td><td class="${cls(r.msy)}">${pct(r.msy)}</td><td class="${cls(r.mny)}">${pct(r.mny)}</td><td>${x1(r.mpe)}</td><td>${x1(r.mpeg)}</td></tr>`).join("")}</table>${skip ? `<div class="gsec" style="margin-top:4px">${skip} ${what === "sec" ? "sectors" : "industries"} with fewer than ${minN} companies left out.</div>` : ""}`;
+    ${rows.map(([k, r]) => `<tr${k === "(none)" ? "" : ` data-${what}="${esc(k)}"`} class="${k === cur ? "on" : ""}"><td>${esc(k === "(none)" ? "(no " + lab.toLowerCase() + ")" : k)}${k !== "(none)" ? ` <button class="peerbtn" data-peers="${what}" data-g="${esc(k)}" title="All companies in this ${lab.toLowerCase()} side by side">Peers ▸</button>` : ""}${what === "ind" && r.sec ? `<div class="gsec">${esc(r.sec)}</div>` : ""}</td><td>${r.n}</td><td>${r.a}</td><td>${r.b}</td><td>${Math.round(r.share)}%</td><td class="${cls(r.dsh)}">${r.dsh == null ? "–" : (r.dsh > 0 ? "+" : "") + Math.round(r.dsh) + " pp"}</td><td>${r.avg == null ? "–" : Math.round(r.avg)}</td><td>${r.acc}</td><td class="${cls(r.msy)}">${pct(r.msy)}</td><td class="${cls(r.mny)}">${pct(r.mny)}</td><td>${x1(r.mpe)}</td><td>${x1(r.mpeg)}</td></tr>`).join("")}</table>${skip ? `<div class="gsec" style="margin-top:4px">${skip} ${what === "sec" ? "sectors" : "industries"} with fewer than ${minN} companies left out.</div>` : ""}`;
 }
 function syncSecSel(data) {
   const on = hasSec(); document.getElementById("fsecl").hidden = !on; document.getElementById("findl").hidden = !on;
@@ -1835,6 +1840,36 @@ function compareHtml() {
     <div class="cmpwrap"><table class="cmptable"><tr><th></th>${head}</tr>${body}</table></div>
     <div class="hnote">From the NSE filings and NSE prices. ROE/ROCE: the latest Mar/Sep balance sheet; days: the latest financial year. Not investment advice.</div>`;
 }
+// ---------- Peer table: every company in one industry (or sector) for the selected quarter, side by side ----------
+let peerSort = { k: "mcap", dir: -1 }, peerOf = null;
+function peerRows(what, g) {
+  const Q = quarter, L = cardsFor(Q).filter(d => d.periods[2] === Q && (what === "sec" ? secOf(d) : indOf(d)) === g && (!minSales || (d.sales && d.sales[2] >= minSales)));
+  return L.map(d => { const h = Object.fromEntries(historyOf(d).map(r => [r.p, r])), sum = k => { let t = 0; for (let i = 0; i < 4; i++) { const r = h[prevQ(Q, i)]; if (!r || r[k] == null) return null; t += r[k]; } return t; };
+    const v = valuation(d), c = shareCount(d), s4 = sum("sales"), n4 = sum("np"), F = finYears(d), hy = F && F.hy.length ? F.hy[F.hy.length - 1] : null, f = fosOf(d), sy = gOf(d, "sales", 0), eg = v && v.g;
+    return { d, mcap: v && c.sh ? v.price * c.sh : null, s4, sy: sy.kind === "num" ? sy.val : null, syT: sy.text, nm: s4 > 0 && n4 != null ? n4 / s4 * 100 : null,
+      roe: hy && hy.roe != null ? hy.roe : null, roeAt: hy ? hy.lab : "", eg: eg && eg.kind === "num" ? eg.val : null, egT: eg ? eg.text : "–",
+      pe: v && v.pe > 0 ? v.pe : null, peg: v && v.peg > 0 ? v.peg : null, grade: f && f.grade ? f.grade : null, score: f && f.score != null ? f.score : null, est: c.src === "est" }; });
+}
+const PEER_COLS = [["mcap", "Market cap (₹ Cr)", "hi"], ["s4", "Sales 4Q (₹ Cr)", "hi"], ["sy", "Sales YoY", "hi"], ["nm", "Net margin 4Q", "hi"], ["roe", "ROE", "hi"], ["eg", "EPS growth 4Q", "hi"], ["pe", "P/E", "lo"], ["peg", "PEG", "lo"], ["score", "Earnings Strength", "hi"]];
+function peerHtml(what, g) {
+  const rows = peerRows(what, g), { k, dir } = peerSort;
+  rows.sort((a, z) => (a[k] == null) - (z[k] == null) || dir * ((a[k] ?? 0) - (z[k] ?? 0)));
+  const med = key => { const a = rows.map(r => r[key]).filter(v => v != null).sort((x, y) => x - y); if (!a.length) return null; const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+  const best = {}; PEER_COLS.forEach(([key, , b]) => { const a = rows.map(r => r[key]).filter(v => v != null); if (a.length >= 2) best[key] = b === "hi" ? Math.max(...a) : Math.min(...a); });
+  const f0 = v => v == null ? "–" : Math.round(v).toLocaleString("en-IN"), p1 = v => v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(1) + "%", m1 = v => v == null ? "–" : v.toFixed(1) + "%", x1 = v => v == null ? "–" : v >= 1000 ? Math.round(v / 1000) + "k" : v.toFixed(v < 10 ? 1 : 0);
+  const show = { mcap: r => f0(r.mcap) + (r.est ? ` <small title="Share count estimated as Net Profit ÷ EPS">est.</small>` : ""), s4: r => f0(r.s4), sy: r => r.sy == null ? esc(r.syT || "–") : p1(r.sy), nm: r => m1(r.nm),
+    roe: r => m1(r.roe), eg: r => r.eg == null ? esc(r.egT || "–") : p1(r.eg), pe: r => x1(r.pe), peg: r => r.peg == null ? "–" : r.peg.toFixed(2),
+    score: r => r.score == null ? "–" : `${r.score} <small>Grade ${r.grade}</small>` };
+  const td = (r, key) => `<td class="${best[key] != null && r[key] === best[key] ? "best" : ""}">${show[key](r)}</td>`;
+  const th = ([key, l, b]) => `<th data-pk="${key}" class="${key === k ? "on" : ""}">${l}${key === k ? (dir < 0 ? " ▼" : " ▲") : ""}<small>${b === "hi" ? "higher better" : "lower better"}</small></th>`;
+  return `<div class="cmptop"><div><div class="cmptitle">${esc(g)} · ${esc(quarter || "")}</div><div class="cmpsub">${rows.length} companies with ${esc(quarter || "")} results${minSales ? `, Sales ≥ ₹${minSales} Cr` : ""}${what === "ind" && rows[0] && secOf(rows[0].d) ? ` · sector ${esc(secOf(rows[0].d))}` : ""}. Best figure in each column is highlighted; click a heading to sort, a company to open its card.</div></div>
+    <div class="cmpact"><button id="peerfilter">Show these cards</button><button id="cmpclose">Close</button></div></div>
+    <div class="cmpwrap"><table class="cmptable peertable"><tr><th>Company</th>${PEER_COLS.map(th).join("")}</tr>
+    ${rows.map(r => `<tr data-pc="${esc(companyKey(r.d))}"><td class="cmpl"><b>${esc(r.d.name)}</b><small>${esc(String(r.d.symbol || "").toUpperCase())}</small></td>${PEER_COLS.map(([key]) => td(r, key)).join("")}</tr>`).join("")}
+    <tr class="cmpg"><td>Median</td>${PEER_COLS.map(([key]) => { const m = med(key); return `<td>${m == null ? "–" : key === "mcap" || key === "s4" ? f0(m) : key === "pe" ? x1(m) : key === "peg" ? m.toFixed(2) : key === "score" ? Math.round(m) : key === "nm" || key === "roe" ? m1(m) : p1(m)}</td>`; }).join("")}</tr></table></div>
+    <div class="hnote">From the NSE filings and NSE prices. Market cap = price × share count; net margin = net profit ÷ sales over the last 4 quarters; ROE = last 4 quarters' net profit ÷ equity on the latest Mar / Sep balance sheet; P/E and PEG as on the cards. Not investment advice.</div>`;
+}
+function openPeers(what, g) { peerOf = { what, g }; const m = document.getElementById("cmpmodal"); document.getElementById("cmpbox").innerHTML = peerHtml(what, g); m.hidden = false; document.body.style.overflow = "hidden"; }
 function drawTray() {
   const t = document.getElementById("cmptray"); if (!t) return;
   if (!cmpList.length) { t.hidden = true; return; }
@@ -2309,7 +2344,7 @@ function render() {
   const grpBuild = what => { const k = what + "|" + gKeyS; if (!gCache.has(k)) gCache.set(k, buildGroups(what)); return gCache.get(k); };
   const buildGroups = what => { const prevData = quarter && hasSec() ? cardsFor(prevQ(quarter, 1)).filter(d => d.periods[2] === prevQ(quarter, 1) && (!minSales || (d.sales && d.sales[2] != null && d.sales[2] >= minSales))) : [];
     const qd = data.filter(d => d.periods[2] === quarter);
-    return what === "sec" ? groupHtml(qd, prevData, secOf, secSort, "sec") : groupHtml(qd, prevData, indOf, indSort, "ind", 7); };
+    return what === "sec" ? groupHtml(qd, prevData, secOf, secSort, "sec") : groupHtml(qd, prevData, indOf, indSort, "ind"); };
   const showG = !!(quarter && hasSec() && data.length);   // the tables are built only while open
   [["sec", "secpanel", "secwrap"], ["ind", "indpanel", "indwrap"]].forEach(([w, pId, wId]) => {
     document.getElementById(wId).hidden = !showG; document.getElementById(pId).innerHTML = showG && gOpen[w] ? grpBuild(w) : ""; });
@@ -2912,7 +2947,13 @@ document.getElementById("cmptray").addEventListener("click", e => {
   if (e.target.closest("[data-cmpclear]")) { cmpList = []; saveCmp(); render(); drawTray(); }
 });
 document.getElementById("cmpmodal").addEventListener("click", e => {
-  if (e.target.id === "cmpmodal" || e.target.id === "cmpclose") { closeCompare(); return; }
+  if (e.target.id === "cmpmodal" || e.target.id === "cmpclose") { closeCompare(); peerOf = null; return; }
+  if (peerOf) {
+    const h = e.target.closest("th[data-pk]"); if (h) { const k = h.dataset.pk; peerSort = peerSort.k === k ? { k, dir: -peerSort.dir } : { k, dir: PEER_COLS.find(c => c[0] === k)[2] === "lo" ? 1 : -1 }; document.getElementById("cmpbox").innerHTML = peerHtml(peerOf.what, peerOf.g); return; }
+    if (e.target.id === "peerfilter") { if (peerOf.what === "sec") { fSec = peerOf.g; fInd = ""; } else { fInd = peerOf.g; fSec = ""; } closeCompare(); peerOf = null; render(); return; }
+    const pr = e.target.closest("tr[data-pc]"); if (pr) { const ck = pr.dataset.pc; closeCompare(); peerOf = null; openKeys.add(ck); render(); showAllCards();
+      const el = [...document.querySelectorAll("#grid .card")].find(c => c.querySelector(".histbtn") && c.querySelector(".histbtn").dataset.h === ck); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  }
   const x = e.target.closest("[data-cmpx]"); if (x) { toggleCmp(x.dataset.cmpx); if (cmpList.length) openCompare(); else closeCompare(); return; }
   if (e.target.id === "cmpfill") { fillPeers(); openCompare(); return; }
   if (e.target.id === "cmppng") compareImage();
@@ -2924,11 +2965,13 @@ document.getElementById("fdebt").addEventListener("change", e => { fDebt = e.tar
 document.getElementById("secpanel").addEventListener("click", e => {
   const h = e.target.closest("th[data-k]");
   if (h) { const k = h.dataset.k; secSort = secSort.k === k ? { k, dir: -secSort.dir } : { k, dir: k === "name" ? 1 : -1 }; render(); return; }
+  const pb = e.target.closest("[data-peers]"); if (pb) { openPeers(pb.dataset.peers, pb.dataset.g); return; }
   const tr = e.target.closest("tr[data-sec]"); if (!tr) return;
   fSec = fSec === tr.dataset.sec ? "" : tr.dataset.sec; fInd = ""; render(); });
 document.getElementById("indpanel").addEventListener("click", e => {
   const h = e.target.closest("th[data-k]");
   if (h) { const k = h.dataset.k; indSort = indSort.k === k ? { k, dir: -indSort.dir } : { k, dir: k === "name" ? 1 : -1 }; render(); return; }
+  const pb = e.target.closest("[data-peers]"); if (pb) { openPeers(pb.dataset.peers, pb.dataset.g); return; }
   const tr = e.target.closest("tr[data-ind]"); if (!tr) return;
   fInd = fInd === tr.dataset.ind ? "" : tr.dataset.ind; fSec = ""; render(); });
 document.getElementById("minsales").addEventListener("change", e => { clearPreset(); minSales = +e.target.value; render(); });
