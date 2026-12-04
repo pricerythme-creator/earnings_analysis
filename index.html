@@ -464,6 +464,21 @@
   .peertable td:not(:first-child), .peertable th:not(:first-child) { text-align:right; } .peertable tr[data-pc] { cursor:pointer; } .peertable tr[data-pc]:hover td { background:#f3f8fd; }
   .peertable td.cmpl { min-width:200px; max-width:260px; } .peertable { font-size:12.5px; min-width:0; } .peertable td.cmpl b { display:block; text-transform:uppercase; font-size:12.5px; } .peertable td { padding:6px 10px; } .peertable td small { color:var(--muted); font-size:10.5px; } .cmpbox { width:min(1240px, 100%); }
   html[data-theme="dark"] .peerbtn { background:#18223a !important; color:#4ea1ff !important; border-color:#2c3b5a !important; } html[data-theme="dark"] .peertable tr[data-pc]:hover td { background:#1b2742 !important; }
+  .dcsec { border-top:1px solid var(--line); padding:8px 0; } .dcsec summary { cursor:pointer; font-size:13px; } .dcn { display:inline-block; margin-left:6px; padding:0 8px; border-radius:10px; font:600 11px Inter,sans-serif; }
+  .dcn.bad { background:#fde2e1; color:#b42318; } .dcn.ok { background:#dcfce7; color:#15803d; } .dcwhy { display:block; color:var(--muted); font-size:11.5px; margin:2px 0 0 14px; }
+  .dctable td:nth-child(3) { white-space:normal; } .dctable tr[data-dc] { cursor:pointer; } .dctable tr[data-dc]:hover td { background:#f3f8fd; }
+  html[data-theme="dark"] .dcn.bad { background:#3b1a1a !important; color:#ff8a80 !important; } html[data-theme="dark"] .dcn.ok { background:#123323 !important; color:#4ade80 !important; } html[data-theme="dark"] .dctable tr[data-dc]:hover td { background:#1b2742 !important; }
+  .qa { margin:8px 0 10px; border:1px solid var(--line); border-radius:10px; padding:8px 12px; background:#fbfcfe; }
+  .qah { display:flex; justify-content:space-between; align-items:baseline; font-size:11px; letter-spacing:.06em; color:var(--muted); margin-bottom:4px; } .qas { letter-spacing:0; font-size:12px; color:var(--ink); } .qas b { font-size:16px; } .qas small { color:var(--muted); }
+  .qar { display:grid; grid-template-columns:22px 230px 1fr; gap:6px; padding:5px 0; border-top:1px dashed var(--line); font-size:12.5px; align-items:baseline; } .qai { font-size:12px; } .qaq { font-weight:600; } .qat { color:var(--ink); }
+  html[data-theme="dark"] .qa { background:#121a2b !important; }
+  .v4 { display:inline-flex; align-items:baseline; gap:6px; font:700 12px Inter,sans-serif; padding:3px 10px; border-radius:12px; border:1px solid; } .v4 small { font-weight:500; font-size:10.5px; opacity:.8; }
+  .v4-best { background:#dcfce7; color:#166534; border-color:#86efac; } .v4-hot { background:#fef3c7; color:#92400e; border-color:#fcd34d; }
+  .v4-wait { background:#e0f2fe; color:#075985; border-color:#7dd3fc; } .v4-avoid { background:#f1f5f9; color:#475569; border-color:#cbd5e1; }
+  html[data-theme="dark"] .v4-best { background:#123323 !important; color:#4ade80 !important; } html[data-theme="dark"] .v4-hot { background:#3a2a0c !important; color:#fbbf24 !important; }
+  html[data-theme="dark"] .v4-wait { background:#0c2a3d !important; color:#7dd3fc !important; } html[data-theme="dark"] .v4-avoid { background:#1e293b !important; color:#94a3b8 !important; }
+  .qav { display:flex; flex-direction:column; gap:3px; border:1px solid; border-radius:8px; padding:8px 12px; margin:2px 0 10px; font-size:13px; line-height:1.45; } .qav b { font-size:14px; } .qav span { color:var(--ink); } .qav small { font-size:11px; opacity:.8; }
+  .qaq em { display:block; font-style:normal; font-weight:500; font-size:11px; color:var(--muted); } .qat i { display:block; font-style:normal; color:var(--muted); font-size:12px; margin-top:2px; }
 </style>
 <script>try { document.documentElement.dataset.theme = localStorage.getItem("erTheme") || "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
 </head>
@@ -486,6 +501,8 @@
       <label class="btn admin-only" title="Prices for P/E and PEG: a CSV exported from an AmiBroker exploration (Ticker, Date/Time, Close)">Add prices<input type="file" id="pricefile" accept=".csv,text/csv" hidden></label>
       <button id="tblbtn" title="Show the selected quarter as one sortable table">Table view</button>
       <button id="themebtn" title="Switch between dark and light">☀ Light</button>
+      <button id="dcheck" class="admin-only" title="List figures and names that look wrong, before you save">Data check</button>
+      <button id="clearcopy" class="admin-only" title="After Save data file and replacing results_data.js: forget the browser's own copy, so the page runs from the file alone (removed cards cannot come back)">Clear browser copy</button>
       <button id="save" class="admin-only" title="Download results_data.js to replace the one in this folder">Save data file</button>
     </div>
   </div>
@@ -1366,11 +1383,11 @@ function card(d) {
   const ck = companyKey(d), open = openKeys.has(ck);
   return `<div class="card ${tone}${open ? " open" : ""}" id="c-${esc(slug(d))}">
     <div class="chead">
-      <div class="meta"><span>${esc(d.date)}</span><span class="basis ${esc(String(d.basis).toLowerCase())}">${esc(d.basis)}</span>${d.derived ? `<span class="rs" title="${esc(String(d.derived).replace(/stored XBRL/g, "stored NSE filing").replace(/XBRL file/g, "NSE filing"))}">derived</span>` : ""}${extras(d).rec.length ? `<span class="rec" title="Highest in all stored quarters">Record ${esc(extras(d).rec.join(" · "))}</span>` : ""}${extras(d).qual ? `<span class="rs" title="${esc(extras(d).qual)}">Check NP</span>` : ""}${fosLabel(d)}${accelLabel(d)}${valLabel(d)}${stressLabel(d)}${preset === "final" ? (t => `<span class="grp fin-${t.toLowerCase()}" title="Why it is on the Final watchlist">${t}</span>`)(finalReason(d)) : ""}${brkLabel(d)}${debtLabel(d)}${(st => st.grp ? `<span class="grp ${st.grp}" title="${esc(grpTitle(st))}">${STR[st.grp]}</span>` : "")(strength(d))}${STR[flt] ? (st => `<span class="rec" title="Previous quarter vs the same quarter a year earlier">${esc(st.pq)} YoY: Sales ${esc(st.ps.text || "N/D")} · ${gKey === "eps" ? "EPS" : "NP"} ${esc(st.pp.text || "N/D")}</span>`)(strength(d)) : ""}${metricChip(d)}</div>
+      <div class="meta"><span>${esc(d.date)}</span><span class="basis ${esc(String(d.basis).toLowerCase())}">${esc(d.basis)}</span>${d.derived ? `<span class="rs" title="${esc(String(d.derived).replace(/stored XBRL/g, "stored NSE filing").replace(/XBRL file/g, "NSE filing"))}">derived</span>` : ""}${extras(d).rec.length ? `<span class="rec" title="Highest in all stored quarters">Record ${esc(extras(d).rec.join(" · "))}</span>` : ""}${extras(d).qual ? `<span class="rs" title="${esc(extras(d).qual)}">Check NP</span>` : ""}${v4Label(d)}${accelLabel(d)}${valLabel(d)}${preset === "final" ? (t => `<span class="grp fin-${t.toLowerCase()}" title="Why it is on the Final watchlist">${t}</span>`)(finalReason(d)) : ""}${brkLabel(d)}${(st => st.grp ? `<span class="grp ${st.grp}" title="${esc(grpTitle(st))}">${STR[st.grp]}</span>` : "")(strength(d))}${STR[flt] ? (st => `<span class="rec" title="Previous quarter vs the same quarter a year earlier">${esc(st.pq)} YoY: Sales ${esc(st.ps.text || "N/D")} · ${gKey === "eps" ? "EPS" : "NP"} ${esc(st.pp.text || "N/D")}</span>`)(strength(d)) : ""}${metricChip(d)}</div>
       <span class="badge ${gcls(ng)}" title="Net Profit growth (YoY)"><small>NP YoY</small>${abbr(ng.text) !== ng.text ? `<span class="lg">${esc(ng.text)}</span><span class="sh">${esc(abbr(ng.text))}</span>` : esc(ng.text)}</span>
     </div>
     <div class="name"><span>${esc(d.name)}${d.symbol ? `<span class="sym">${esc(String(d.symbol).toUpperCase())}</span>` : ""}</span><img class="nlogo" src="logo.png" alt="price rythm"></div>${((sc, ic) => sc || ic ? `<div class="sitags">${sc ? `<span class="stag" title="Sector">${ICO_SEC}${esc(sc)}</span>` : ""}${sc && ic && ic !== sc ? `<span class="chev">›</span>` : ""}${ic && ic !== sc ? `<span class="stag" title="Industry">${ICO_IND}${esc(ic)}</span>` : ""}</div>` : "")(secOf(d), indOf(d))}
-    ${verdictHtml(d)}
+    ${qaHtml(d)}
     <div class="tbox"><div class="tlabel">FINANCIALS (₹ CRORE)${historyOf(d).some(r => r.epsAdj && d.periods.includes(r.p)) ? ` <span style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)">· older EPS adjusted for a share split / bonus</span>` : ""}</div>
     <table><tr><th></th><th>${qLab(d.periods[2])}</th><th>${qLab(d.periods[1])}</th><th>${qLab(d.periods[0])}</th><th>QoQ</th><th>YoY</th></tr>${rows}</table></div>
     ${shareCapHtml(d)}
@@ -1870,6 +1887,89 @@ function peerHtml(what, g) {
     <div class="hnote">From the NSE filings and NSE prices. Market cap = price × share count; net margin = net profit ÷ sales over the last 4 quarters; ROE = last 4 quarters' net profit ÷ equity on the latest Mar / Sep balance sheet; P/E and PEG as on the cards. Not investment advice.</div>`;
 }
 function openPeers(what, g) { peerOf = { what, g }; const m = document.getElementById("cmpmodal"); document.getElementById("cmpbox").innerHTML = peerHtml(what, g); m.hidden = false; document.body.style.overflow = "hidden"; }
+// ---------- Data check (admin): suspect figures and names, listed before saving ----------
+let dcOpen = false;
+function dataCheck() {
+  const AD = allData(), LQ = AD.map(d => d.periods[2]).sort((a, z) => qRank(z) - qRank(a))[0];
+  const latest = new Map(); AD.forEach(d => { const k = companyKey(d), o = latest.get(k); if (!o || qRank(d.periods[2]) > qRank(o.periods[2])) latest.set(k, d); });
+  const L = [...latest.values()], f2 = v => v == null ? "–" : Math.abs(v) >= 100 ? Math.round(v).toLocaleString("en-IN") : (+v).toFixed(2);
+  const med = a => { a = a.filter(v => v != null).sort((x, y) => x - y); if (!a.length) return null; const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+  const S = [];
+  // 1. Sales 10x off its neighbours (unit slips: lakh / crore / rupees)
+  const jumps = [];
+  L.forEach(d => { const h = historyOf(d).filter(r => r.sales != null && r.sales > 0);
+    h.forEach((r, i) => { if (qRank(r.p) < qRank(prevQ(LQ, 11)) || i === 0) return; const pv = h[i - 1].sales, nx = h[i + 1] ? h[i + 1].sales : null;
+      // a one-quarter blip: 10× off the quarter before AND the quarter after (or the quarter before, for the latest), while those two agree within 3×
+      const off = x => x != null && (r.sales / x >= 10 || r.sales / x <= 0.1), agree = nx == null || (Math.max(pv, nx) / Math.min(pv, nx) <= 3);
+      if (Math.max(r.sales, pv) < 5 || !off(pv) || (nx != null && !off(nx)) || !agree) return; const k = r.sales / pv;
+      jumps.push({ d, q: r.p, what: `Sales ₹${f2(r.sales)} Cr vs ₹${f2(pv)} Cr the quarter before${nx != null ? ` and ₹${f2(nx)} Cr after` : ""} (${k >= 1 ? k.toFixed(0) + "×" : "1/" + (1 / k).toFixed(0)})`, src: r.bf ? "Screener" : r.cmp ? "comparison column" : "filing" }); }); });
+  S.push({ id: "jump", t: "Sales 10× off for one quarter", why: "A one-quarter blip is usually a unit slip (lakh / thousand / rupees read as crore). Check the filing; fix with Edit on the card.", rows: jumps });
+  // 2. EPS vs net profit ÷ shares (latest card, filed share count only)
+  const epsx = [];
+  L.forEach(d => { if (d.periods[2] !== LQ) return; const c = shareCount(d), np = d.np && d.np[2], e = d.eps && d.eps[2];
+    if (!c.sh || c.src !== "filing" || !(np >= 2) || !(e > 0)) return; const imp = np / c.sh, k = e / imp;
+    if (k > 2 || k < 0.5) epsx.push({ d, q: LQ, what: `EPS ₹${f2(e)} vs ₹${f2(imp)} from net profit ₹${f2(np)} Cr ÷ ${f2(c.sh)} Cr shares (${k.toFixed(2)}×)`, src: "filing" }); });
+  S.push({ id: "eps", t: "EPS doesn't match net profit ÷ shares", why: "A wrong EPS, net profit or share count. Holding companies (TVS Holdings, Cholamandalam Financial Holdings) are fine: their EPS counts only the owners' share of profit.", rows: epsx });
+  // 3. No share count
+  const nosh = L.filter(d => d.periods[2] === LQ && !shareCount(d).sh).map(d => ({ d, q: LQ, what: "No share count (filing or estimate): no market cap, Mcap / Sales or P/E", src: "–" }));
+  S.push({ id: "sh", t: "No share count", why: "Add it by Refresh XBRL folder, or the card stays without market cap.", rows: nosh });
+  // 4. Stray basis: a basis with 1 card while the company's other basis has 3+
+  const bySym = new Map(); AD.forEach(d => { const k = String(d.symbol || d.name).toUpperCase(); if (!bySym.has(k)) bySym.set(k, {}); const m = bySym.get(k); (m[d.basis] = m[d.basis] || []).push(d); });
+  const stray = []; bySym.forEach(m => { const b = Object.keys(m); if (b.length < 2) return; b.forEach(x => { const o = b.find(y => y !== x); if (m[x].length === 1 && m[o].length >= 3) stray.push({ d: m[x][0], q: m[x][0].periods[2], what: `${m[x][0].basis} card for ${m[x][0].periods[2]} only; ${m[o].length} ${o} cards otherwise`, src: "filing" }); }); });
+  S.push({ id: "basis", t: "Stray single-basis card", why: "One quarter filed on the other basis. Usually remove it so the company stays on one basis.", rows: stray });
+  // 5. Results with no industry
+  const P = allPrices() || {}, I = P.industry || {};
+  const noind = L.filter(d => d.periods[2] === LQ && !indOf(d)).map(d => ({ d, q: LQ, what: (P.prices || {})[String(d.symbol || "").toUpperCase()] ? "In the price file but with no industry" : "Ticker not in the price file", src: "price CSV" }));
+  S.push({ id: "ind", t: "Results with no industry", why: "Not in any industry list or Peers table. Add the ticker (with sector and industry) to the AmiBroker export.", rows: noind });
+  // 6. Industry / sector names: junk characters, extra spaces, near-duplicates, cut short
+  const names = []; [["industry", I], ["sector", P.sector || {}]].forEach(([kind, M]) => {
+    const cnt = {}; Object.entries(M).forEach(([sym, n]) => (cnt[n] = cnt[n] || []).push(sym));
+    const norm = n => n.toLowerCase().replace(/[^a-z0-9]/g, ""), g = {}; Object.keys(cnt).forEach(n => (g[norm(n)] = g[norm(n)] || []).push(n));
+    Object.values(g).filter(v => v.length > 1).forEach(v => { const main = v.sort((a, z) => cnt[z].length - cnt[a].length)[0];
+      v.slice(1).forEach(n => names.push({ sym: cnt[n].join(", "), what: `${kind} "${n}" (${cnt[n].length}) vs "${main}" (${cnt[main].length})`, src: "price CSV" })); });
+    Object.keys(cnt).forEach(n => { const bad = /[^\x20-\x7e]/.test(n) ? "junk character" : /\s{2,}|^\s|\s$/.test(n) ? "extra space" : "";
+      if (bad && !Object.values(g).some(v => v.length > 1 && v.includes(n))) names.push({ sym: cnt[n].join(", "), what: `${kind} "${n}": ${bad}`, src: "price CSV" });
+      if (n.length >= 39) names.push({ sym: cnt[n].length + " stocks", what: `${kind} "${n}": looks cut short`, src: "price CSV", minor: true }); }); });
+  // 7. Business sold or closed: discontinued operations in a filing of the last 8 quarters
+  const disc = []; const seen = new Set();
+  AD.filter(d => d.st && d.st.disc && qRank(d.periods[2]) >= qRank(prevQ(LQ, 7))).sort((a, z) => qRank(z.periods[2]) - qRank(a.periods[2])).forEach(d => {
+    const k = companyKey(d), np = d.np && d.np[2], x = d.st.disc; if (seen.has(k) || (Math.abs(x) < 1 && !(np && Math.abs(x / np) >= 0.1))) return; seen.add(k);   // ₹1 Cr+ or 10%+ of net profit
+    disc.push({ d, q: d.periods[2], what: `Profit from discontinued operations ₹${f2(x)} Cr${np != null ? ` (net profit ₹${f2(np)} Cr${np ? ", " + Math.round(Math.abs(x / np) * 100) + "% of it" : ""})` : ""}. Quarters before the sale may need Screener's restated figures`, src: "filing" }); });
+  S.push({ id: "disc", t: "Business sold or closed", why: "The filing reports discontinued operations. Later results restate the older quarters (only in the PDF / Screener), so growth across the sale is not like for like.", rows: disc });
+  // 8. Self-test of the 5 quick checks and the label: broken text, or a light / label that contradicts its own figures
+  const st8 = [], num = (t, re) => { const m = t.match(re); return m ? parseFloat(m[1].replace(/,/g, "")) : null; };
+  L.filter(d => d.periods[2] === LQ).forEach(d => { let r, v; try { r = qa(d); v = verdict4(d); } catch (err) { st8.push({ d, q: LQ, what: "The checks failed to work out: " + err.message, src: "page" }); return; }
+    const [g, e, , sf, pf] = r.rows, bad = m => st8.push({ d, q: LQ, what: m, src: "page" });
+    r.rows.forEach(([q, , t]) => { if (/NaN|undefined|Infinity|null|\[object/.test(t)) bad(`${q} shows broken text: "${t.slice(0, 80)}"`); });
+    if (g[1] === "gr" && (/sales -/.test(g[2]) || /profit -|profit profit → loss|profit still a loss/.test(g[2]))) bad("Growth is green but sales or profit fell");
+    const rc = num(e[2], /(?:ROCE|ROE) (-?[\d.]+)%/); if (rc != null && ((e[1] === "gr" && rc < 15) || (e[1] === "rd" && rc >= 10))) bad(`Returns light does not match ROCE / ROE ${rc}%`);
+    const de = num(sf[2], /Debt is ([\d.]+)×/); if (de != null && ((sf[1] === "gr" && de > 0.5) || (sf[1] === "rd" && de <= 1 && !/covers interest (-?[01]\.|-)/.test(sf[2])))) bad(`Safety light does not match debt ${de}× equity`);
+    const ir = num(sf[2], /about (\d+)% interest/); if (ir != null && ir > 25) bad(`Interest rate ${ir}% shown (above 25% is rent, not borrowing)`);
+    const pe = num(pf[2], /P\/E (\d+)/), own = num(pf[2], /own usual (\d+)/); if (pf[1] === "rd" && pe != null && own != null && pe < own) bad(`Price marked high though P/E ${pe} is below its usual ${own}`);
+    if (v) { const f = fosOf(d), want = (f.grade === "A" || f.grade === "B") ? (r.quality >= 70 ? "best" : "hot") : (r.quality >= 70 ? "wait" : "avoid"); if (v.k !== want) bad(`Label ${v.k} does not match Grade ${f.grade} and Quality ${r.quality}`); } });
+  S.push({ id: "selftest", t: "Self-test of the 5 quick checks", why: "Every company's checks re-read against their own figures. Should always be empty; anything here is a page mistake to report.", rows: st8 });
+  S.push({ id: "names", t: "Sector / industry names", why: "Spellings that split one group in two. Fix in AmiBroker, export again, Add prices.", rows: names });
+  return { LQ, S, n: L.length };
+}
+function dataCheckHtml() {
+  const { LQ, S, n } = dataCheck(), tot = S.reduce((t, s) => t + s.rows.filter(r => !r.minor).length, 0);
+  const row = r => `<tr${r.d ? ` data-dc="${esc(companyKey(r.d))}"` : ""}><td class="cmpl">${r.d ? `<b>${esc(r.d.name)}</b><small>${esc(String(r.d.symbol || "").toUpperCase())} · ${esc(r.d.basis)}</small>` : `<small>${esc(r.sym)}</small>`}</td><td>${esc(r.q || "")}</td><td>${esc(r.what)}</td><td>${esc(r.src)}</td></tr>`;
+  return `<div class="cmptop"><div><div class="cmptitle">Data check · ${esc(LQ || "")}</div><div class="cmpsub">${n.toLocaleString("en-IN")} companies checked · ${tot} items to look at. Click a company to open its card.</div></div>
+    <div class="cmpact"><button id="dccsv">Export CSV</button><button id="cmpclose">Close</button></div></div>
+    ${S.map(s => `<details class="dcsec"><summary><b>${esc(s.t)}</b> <span class="dcn ${s.rows.length ? "bad" : "ok"}">${s.rows.length || "✓ none"}</span><span class="dcwhy">${esc(s.why)}</span></summary>
+      ${s.rows.length ? `<div class="cmpwrap"><table class="cmptable dctable"><tr><th>Company</th><th>Quarter</th><th>What looks wrong</th><th>Source</th></tr>${s.rows.slice(0, 300).map(row).join("")}</table>${s.rows.length > 300 ? `<div class="gsec">… ${s.rows.length - 300} more in the CSV.</div>` : ""}</div>` : ""}</details>`).join("")}`;
+}
+function dataCheckCsv() {
+  const { LQ, S } = dataCheck(), q = v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
+  const lines = []; S.forEach(s => s.rows.forEach(r => lines.push([s.t, r.d ? String(r.d.symbol || "").toUpperCase() : r.sym, r.d ? r.d.name : "", r.d ? r.d.basis : "", r.q || "", r.what, r.src].map(q).join(","))));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿Check,Symbol,Company,Basis,Quarter,What looks wrong,Source\r\n" + lines.join("\r\n") + "\r\n"], { type: "text/csv" }));
+  a.download = `EarningsRythm_data_check_${String(LQ || "").replace(/\s/g, "")}.csv`; a.click();
+}
+document.addEventListener("click", e => { if (e.target.id !== "clearcopy") return;
+  if (!confirm("Clear the browser copy?\n\nDo this only after you clicked Save data file AND replaced results_data.js in this folder with the saved file. Anything not saved in the file is lost.")) return;
+  try { [STORE, BF_STORE, BF_STORE + ".removed", AN_STORE, PR_STORE].forEach(k => localStorage.removeItem(k)); } catch (err) {}
+  location.reload(); });
+document.addEventListener("click", e => { if (e.target.id === "dcheck") { dcOpen = true; peerOf = null; document.getElementById("cmpbox").innerHTML = dataCheckHtml(); document.getElementById("cmpmodal").hidden = false; document.body.style.overflow = "hidden"; } });
 function drawTray() {
   const t = document.getElementById("cmptray"); if (!t) return;
   if (!cmpList.length) { t.hidden = true; return; }
@@ -1979,6 +2079,142 @@ function verdictHtml(d) {
   const cls = p => p == null ? "na" : p >= 0.6 ? "gr" : p <= 0.35 ? "rd" : "am", word = p => p == null ? "no data" : p >= 0.6 ? "better than most peers" : p <= 0.35 ? "weaker than most peers" : "around the middle";
   return `<div class="vstrip" title="Each light compares this company with ${esc(r.grp)} (${r.n} companies) this quarter">${VD_GROUPS.map(([lab, gk]) =>
     `<span class="vl ${cls(r.lights[gk])}" title="${lab}: ${word(r.lights[gk])} in ${esc(r.grp)}. ${esc(why[gk])}"><i></i>${lab}</span>`).join("")}</div>`;
+}
+// ---------- 5 quick checks: growing? earns well? profit real? safe? price fair? ----------
+const qaCache = new Map();
+function qaPeers(Q) {   // industry (else sector, else all) medians of OPM and P/E this quarter
+  if (qaCache.has("P" + Q)) return qaCache.get("P" + Q);
+  const L = cardsFor(Q).filter(d => d.periods[2] === Q), by = new Map(), add = (k, d) => { if (!by.has(k)) by.set(k, []); by.get(k).push(d); };
+  L.forEach(d => { add("i:" + indOf(d), d); add("s:" + secOf(d), d); add("all", d); });
+  const med = a => { a = a.filter(v => v != null && isFinite(v)).sort((x, y) => x - y); if (a.length < 3) return null; const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+  const res = new Map(); by.forEach((ds, k) => res.set(k, { n: ds.length, opm: med(ds.map(d => d.opm && d.opm[2])), pe: med(ds.map(d => { const v = valuation(d); return v && v.pe > 0 && v.pe < 300 ? v.pe : null; })) }));
+  const pick = d => { const i = res.get("i:" + indOf(d)), s2 = res.get("s:" + secOf(d)); return indOf(d) && i && i.n >= 6 ? [indOf(d), i] : secOf(d) && s2 && s2.n >= 6 ? [secOf(d), s2] : ["all companies", res.get("all")]; };
+  qaCache.set("P" + Q, pick); return pick;
+}
+function qa(d) {
+  const Q = d.periods[2], byP = Object.fromEntries(historyOf(d).map(r => [r.p, r]));
+  const sum4 = (q, k) => { let t = 0; for (let i = 0; i < 4; i++) { const r = byP[prevQ(q, i)]; if (!r || r[k] == null) return null; t += r[k]; } return t; };
+  const gr = (a, b) => a != null && b > 0 ? (a / b - 1) * 100 : null, p0 = v => (v > 0 ? "+" : "") + Math.round(v) + "%", p1 = v => v.toFixed(1) + "%";
+  const cards = cardsOfCompany(companyKey(d)).filter(c => qRank(c.periods[2]) <= qRank(Q) && c.st).sort((a, z) => qRank(z.periods[2]) - qRank(a.periods[2]));
+  const fin = isFin(d), out = [];
+  // 1. Growing? sales, profit and EPS over the last 4 quarters vs the 4 before; EPS lagging profit = new shares issued
+  { const sg = gr(sum4(Q, "sales"), sum4(prevQ(Q, 4), "sales")), ng = gr(sum4(Q, "np"), sum4(prevQ(Q, 4), "np")), eg = gr(sum4(Q, "eps"), sum4(prevQ(Q, 4), "eps"));
+    const sh = shareCount(d).sh, y = cards.find(c => c.periods[2] === prevQ(Q, 4)), shY = y ? shareCount(y).sh : null, dil = sh && shY ? (sh / shY - 1) * 100 : null;
+    const n4 = sum4(Q, "np"), n8 = sum4(prevQ(Q, 4), "np"), e4 = sum4(Q, "eps"), e8 = sum4(prevQ(Q, 4), "eps");
+    const pTxt = (g, a, b) => g != null ? p0(g) : a == null || b == null ? "N/D" : a > 0 && b <= 0 ? "loss → profit" : a <= 0 && b > 0 ? "profit → loss" : "still a loss";
+    let c, t;
+    if (sg == null || n4 == null || n8 == null) { c = "na"; t = "Not enough history: needs sales and profit for the last 8 quarters."; }
+    else if (ng == null) {   // a loss in one of the two years: growth % means nothing, say what happened instead
+      t = `Last 4 quarters vs the 4 before: sales ${p0(sg)}, profit ${pTxt(ng, n4, n8)}, EPS ${pTxt(eg, e4, e8)}.`;
+      c = n4 <= 0 ? "rd" : sg >= 10 ? "gr" : "am"; }
+    else { const lag = eg != null && ng > 0 && (1 + eg / 100) < (1 + ng / 100) * 0.92, dilT = dil != null && dil > 3 ? ` Share count up ${Math.round(dil)}% in a year: your slice got smaller.` : "";
+      t = `Last 4 quarters vs the 4 before: sales ${p0(sg)}, profit ${p0(ng)}, EPS ${eg == null ? "N/D" : p0(eg)}.` + (lag ? " EPS grew slower than profit." : "") + dilT;
+      c = sg < 0 || ng < 0 ? "rd" : lag || (dil != null && dil > 10) ? "rd" : sg >= 10 && ng >= 10 && !(dil > 3) ? "gr" : "am"; }
+    out.push(["Is it growing?", c, t]); }
+  // 2. Earns well on its money? ROCE / ROE now and a year ago; margin vs industry
+  { const F = finYears(d), hy = F ? F.hy : [], k = fin ? "roe" : "roce", bvC = fin ? cards.find(c => c.st.bv > 0) : null, np4 = sum4(Q, "np");
+    let now = hy.length ? hy[hy.length - 1][k] : null, ago = hy.length >= 3 ? hy[hy.length - 3][k] : null;
+    if (fin) { now = bvC && np4 != null ? np4 / bvC.st.bv * 100 : null; ago = null; }
+    const [gn, pm] = qaPeers(Q)(d), opm = d.opm && d.opm[2], o = fin ? "" : opm != null && pm.opm != null ? ` Margin ${p1(opm)} vs ${p1(pm.opm)} for ${gn}.` : "";
+    let c, t;
+    if (now == null) { c = "na"; t = (fin ? "ROE: book value comes with the Refresh." : "ROCE not available yet.") + o; }
+    else { const nm = fin ? "ROE" : "ROCE";
+      t = `${nm} ${p1(Math.floor(now * 10) / 10)}${ago != null ? `, a year ago ${p1(Math.floor(ago * 10) / 10)}` : ""}: ${now < 0 ? `loses ₹${Math.abs(Math.round(now))}` : `earns ₹${Math.round(now)}`} a year on every ₹100 put in.` + (now >= 0 && now < 10 ? " Less than a fixed deposit." : "") + o;
+      c = now >= 15 && (ago == null || ago >= 15) ? "gr" : now < 10 ? "rd" : "am"; }
+    out.push(["Does it earn well on its money?", c, t]); }
+  // 3. Profit real? cash vs profit; profit from other income / one-offs / business sale
+  { const cq = capQual(d), oi = cards.slice(0, 4).filter(c => c.st.oi != null), pbt4 = sum4(Q, "pbt"), oiS = oi.length === 4 ? oi.reduce((t, c) => t + c.st.oi, 0) : null;
+    const oiR = oiS != null && pbt4 > 0 ? oiS / pbt4 : null, exc = cards.slice(0, 4).some(c => c.st.exc && pbt4 && Math.abs(c.st.exc) > 0.15 * Math.abs(pbt4 / 4)), disc = cards.slice(0, 8).some(c => c.st.disc && Math.abs(c.st.disc) >= 1);
+    const bits = [];
+    if (!fin && cq.cash != null) bits.push(cq.cash < 0 ? `Cash from business was negative while it showed a profit (${cq.cashAt}).` : cq.cash > 2 ? `Cash from business was more than double the profit (${cq.cashAt}).` : `₹${Math.round(cq.cash * 100)} of every ₹100 profit came in as cash (${cq.cashAt}).`);
+    if (!fin && oiR != null) bits.push(oiR > 1 ? "Other income is larger than the whole profit: the business itself is making a loss." : `${Math.round(oiR * 100)}% of profit before tax is other income (interest, gains).`);
+    if (exc) bits.push("One-off items in the last 4 quarters."); if (disc) bits.push("A business was sold or closed: growth not like for like.");
+    let c = "na";
+    if (fin) { c = "na"; bits.push("Banks / NBFCs: cash flow does not apply."); }
+    else if (cq.cash != null || oiR != null) c = (cq.cash != null && cq.cash < 0.5) || (oiR != null && oiR > 0.5) || disc ? "rd" : (cq.cash != null && cq.cash < 0.7) || (oiR != null && oiR > 0.3) || exc ? "am" : "gr";
+    out.push(["Is the profit real?", c, bits.join(" ") || "Not available yet."]); }
+  // 4. Safe? D/E, interest cover, implied interest rate, goodwill, short-term debt
+  { const x = debtNow(d), bits = []; let c = "na";
+    if (fin) bits.push("Banks / NBFCs borrow by design: judged on capital and bad loans, not on debt.");
+    else if (x && x.eq > 0) {
+      const op4 = sum4(Q, "op"), f4 = cards.slice(0, 4).filter(c => c.st.fin != null), fin4 = f4.length === 4 ? f4.reduce((t, c) => t + c.st.fin, 0) : null;
+      const avgD = x.prev && x.prev.debt != null ? (x.debt + x.prev.debt) / 2 : x.debt;   // interest is paid over the year, so divide by the average debt
+      const cov = op4 != null && fin4 > 0 ? op4 / fin4 : null, rate = fin4 != null && avgD > 1 ? fin4 / avgD * 100 : null, st0 = cards.find(c => c.st.eq > 0) || {}, s0 = st0.st || {};
+      const fromNil = x.prev && x.prev.eq > 0 && x.prev.debt < 0.05 * x.prev.eq;   // a % rise from almost no debt says nothing
+      bits.push(x.debt < 0.05 * x.eq ? "Almost no debt." : `${x.de > 10 ? "Debt is far larger than its own money (equity is almost nil)" : `Debt is ${(Math.ceil(x.de * 100) / 100).toFixed(2)}× its own money (equity)`}${fromNil ? ", up from almost no debt a year ago" : x.chg != null ? `, ${x.chg >= 0 ? "up" : "down"} ${Math.abs(Math.round(x.chg))}% in a year` : ""}.`);
+      if (cov != null && x.debt >= 0.05 * x.eq) bits.push(`Operating profit covers interest ${cov >= 100 ? "100+" : (Math.floor(cov * 10) / 10).toFixed(1)}×.`);
+      if (rate != null && x.de >= 0.25 && rate > 13 && rate <= 25) bits.push(`Pays about ${Math.round(rate)}% interest: costly borrowing.`);
+      if (s0.gw != null && s0.gw > 0.3 * x.eq) bits.push(`Goodwill is ${Math.round(s0.gw / x.eq * 100)}% of equity: paid a lot for acquisitions.`);
+      c = x.de > 1 || (cov != null && cov < 2 && x.debt >= 0.05 * x.eq) ? "rd" : x.de > 0.5 || (cov != null && cov < 4 && x.debt >= 0.05 * x.eq) || (rate != null && rate > 13 && rate <= 25 && x.de >= 0.25) ? "am" : "gr";
+    } else bits.push("Balance sheet not available yet.");
+    out.push(["Is it safe?", c, bits.join(" ")]); }
+  // 5. Price fair? P/E vs own past and peers; PEG; EV/EBITDA
+  { const v = valuation(d), F = finYears(d), pes = (F ? F.qpe : []).map(q => q.pe).filter(p => p > 0 && p < 300).sort((a, z) => a - z), own = pes.length >= 3 ? pes[pes.length >> 1] : null;
+    const [gn, pm] = qaPeers(Q)(d), bits = []; let c = "na";
+    if (v && v.pe > 0) {
+      bits.push(`P/E ${v.pe.toFixed(0)}: you pay ₹${v.pe.toFixed(0)} for every ₹1 of yearly profit.`);
+      if (own) bits.push(`Its own usual ${own.toFixed(0)}.`);
+      if (fin) { const bvC = cards.find(c => c.st.bv > 0), sh = shareCount(d).sh; if (bvC && sh) bits.push(`Price-to-book ${(v.price * sh / bvC.st.bv).toFixed(1)}× (for lenders, read with ROE).`); } if (pm.pe) bits.push(`${gn} ${pm.pe.toFixed(0)}.`);
+      if (v.peg > 0) bits.push(`PEG ${v.peg.toFixed(2)}${v.peg < 1 ? " (cheap for its growth)" : v.peg > 2 ? " (costly for its growth)" : ""}.`);
+      const x = debtNow(d), sh = shareCount(d).sh, op4 = sum4(Q, "op"), s0 = (cards.find(c => c.st.eq > 0) || {}).st || {};
+      if (!fin && sh && op4 > 0 && x) { const ev = v.price * sh + (x.debt || 0) - (s0.cash || 0) - (s0.cinv || 0); bits.push(`EV/EBITDA ${(ev / op4).toFixed(1)}.`); }
+      const hiOwn = own && v.pe > own * 1.3, hiPeer = pm.pe && v.pe > pm.pe * 1.5, loOwn = !own || v.pe <= own * 1.05, loPeer = !pm.pe || v.pe <= pm.pe * 1.1;
+      c = (hiOwn && hiPeer) || (v.peg > 2.5 && !loOwn) ? "rd" : loOwn && loPeer && !(v.peg > 1.5) ? "gr" : "am";
+    } else bits.push(v ? "Loss over the last 4 quarters: P/E does not apply." : "No price loaded.");
+    out.push(["Is the price fair?", c, bits.join(" ")]); }
+  const pts = { gr: 25, am: 12, rd: 0 }, sc = out.slice(0, 4).filter(r => r[1] !== "na"), quality = sc.length >= 3 ? Math.round(sc.reduce((t, r) => t + pts[r[1]], 0) / sc.length * 4) : null;
+  return { rows: out, quality };
+}
+// What each answer means, in plain words (one line under the facts)
+const QA_MEAN = [
+  { gr: "The company is selling more and earning more than a year ago, and your share of that profit is growing too.",
+    am: "It is growing, but slowly or unevenly. Not a strong reason to buy on its own.",
+    rd: "Sales or profit are shrinking, or new shares were issued so your share of the profit got smaller.",
+    na: "There isn't enough history yet to judge growth." },
+  { gr: "Every ₹100 the business uses earns far more than a bank fixed deposit (about ₹7). Good businesses keep this above ₹15 year after year.",
+    am: "It earns something on its money, but not much more than safe options like a fixed deposit.",
+    rd: "It earns less than a fixed deposit would. The money would do better in a bank.",
+    na: "Not enough figures yet to judge how well it uses its money." },
+  { gr: "The profit shown on paper is actually arriving in the bank. A sign the numbers can be trusted.",
+    am: "Part of the profit is stuck (unpaid customer bills, unsold stock) or comes from outside the main business. Worth checking why.",
+    rd: "The profit is not turning into cash, or comes mainly from interest, one-offs or selling a business. Profit on paper may not be what it seems.",
+    na: "Cash-flow checks don't apply here (for banks and lenders) or the figures aren't available yet." },
+  { gr: "Little debt and interest is paid easily. One bad year won't put the company in trouble.",
+    am: "Some debt. Manageable today, but watch it if it keeps rising.",
+    rd: "Heavy debt. If business slows, lenders get paid first and shareholders can lose a lot.",
+    na: "Banks and lenders borrow as their business, so this check doesn't apply to them, or the figures aren't available yet." },
+  { gr: "The share price is reasonable compared with its own past and with similar companies.",
+    am: "The price is about normal: not a bargain, not too costly.",
+    rd: "You are paying more than usual for each rupee of profit. Even a good company can be a poor buy at a high price.",
+    na: "No price, or the company made a loss, so price can't be judged on profit." } ];
+const QA_WORD = { gr: "Yes", am: "Partly", rd: "No", na: "Not known" }, QA_WORD5 = { gr: "Fair", am: "Normal", rd: "High", na: "Not known" };
+const V4_TEXT = {
+  best: "The business is sound <b>and</b> its latest results are improving. This is the kind of company worth studying further.",
+  hot: "Results are jumping, but the business has weak spots (the red lines below). Such jumps can reverse quickly; read the red lines before acting.",
+  wait: "A sound business, but this quarter's results were flat or weak. Keep it on a watchlist and look again when results pick up.",
+  avoid: "Both the latest results and the business health are weak. There is no strong reason to own it today." };
+function qaHtml(d) {
+  const r = qa(d), ico = { gr: "🟢", am: "🟡", rd: "🔴", na: "⚪" }, v = verdict4(d);
+  const extra = v ? [v.price === "rd" && v.k !== "avoid" ? "But the price is high right now: consider waiting for a better price." : "",
+    isCyclical(d) ? "Caution: this industry's profits rise and fall with commodity prices. Today's profit may be near a peak and may not last." : ""].filter(Boolean).join(" ") : "";
+  const head = v ? `<div class="qav v4-${v.k}"><b>${V4[v.k][0]} ${V4[v.k][1]}</b><span>${V4_TEXT[v.k]}${extra ? " " + esc(extra) : ""}</span><small>Results this quarter: Earnings Strength Grade ${v.g} (${v.score}/100) · Business Quality ${v.qs}/100</small></div>` : "";
+  return `<div class="qa">${head}<div class="qah"><b>5 QUICK CHECKS</b>${!v && r.quality != null ? `<span class="qas">Business Quality <b>${r.quality}</b><small>/100</small></span>` : ""}</div>
+    ${r.rows.map(([q, c, t], i) => `<div class="qar ${c}"><span class="qai">${ico[c]}</span><span class="qaq">${esc(q)}<em>${(i === 4 ? QA_WORD5 : QA_WORD)[c]}</em></span><span class="qat">${esc(t)}<i>${esc(QA_MEAN[i][c])}</i></span></div>`).join("")}</div>`;
+}
+// ---------- One label from two marks: Earnings Strength (this quarter) × Business Quality (the business) ----------
+function verdict4(d) {
+  const f = fosOf(d), q = qa(d), g = f && f.grade, qs = q.quality, price = q.rows[4][1];
+  if (!g || g === "–" || qs == null) return null;
+  const strong = g === "A" || g === "B", good = qs >= 70;
+  const k = strong && good ? "best" : strong ? "hot" : good ? "wait" : "avoid";
+  return { k, g, qs, price, score: f.score };
+}
+const V4 = { best: ["⭐", "Best pick", "Good business, results improving"], hot: ["⚠️", "Hot but risky", "Results jumping, business weak"],
+  wait: ["🕐", "Good business, waiting", "Sound business, results flat right now"], avoid: ["✖️", "Avoid for now", "Results weak and business weak"] };
+function v4Label(d) {
+  const v = verdict4(d); if (!v) return "";
+  const [ic, nm, why] = V4[v.k], pr = v.price === "rd" ? " · price high, wait" : "";
+  return `<span class="v4 v4-${v.k}" title="${esc(why)}. Earnings Strength Grade ${v.g} (${v.score}/100) · Business Quality ${v.qs}/100${v.price === "rd" ? " · Price looks high against its own past and its peers" : ""}">${ic} ${nm}${pr}<small>Grade ${v.g} · Quality ${v.qs}</small></span>`;
 }
 // ---------- Final watchlist: one shortlist with a reason ----------
 function finalReason(d) {
@@ -2238,7 +2474,7 @@ function strText() {
 function render() {
   // Rebuild the derived caches only when the data or the settings they depend on change, not on every keystroke.
   const sig = dataVer + "|" + gKey + "|" + JSON.stringify(stLevels());
-  if (sig !== renderSig) { mCache = new Map(); sCache = new Map(); hCache = new Map(); brkCache.clear(); shCache.clear(); fCache = new Map(); cfCache.clear(); gCache.clear(); qualCache.clear(); vdCache.clear(); renderSig = sig; }
+  if (sig !== renderSig) { mCache = new Map(); sCache = new Map(); hCache = new Map(); brkCache.clear(); shCache.clear(); fCache = new Map(); cfCache.clear(); gCache.clear(); qaCache.clear(); qualCache.clear(); vdCache.clear(); renderSig = sig; }
   // Dropdown: the latest quarter and the three before it (older quarters are rebuilt from history).
   const latestQ = allData().map(d => d.periods[2]).sort((a, z) => qRank(z) - qRank(a))[0];
   const qs = latestQ ? [0, 1, 2, 3].map(i => prevQ(latestQ, i)) : [];
@@ -2515,6 +2751,26 @@ function xbrlEntry(text) {
     if (ppe != null) st.ppe = cr2(ppe); if (cwip != null) st.cwip = cr2(cwip); if (capex != null) st.capex = cr(Math.abs(capex));
     if (cash.some(v => v != null)) st.cash = cr(cash.reduce((t, v) => t + (v || 0), 0)); if (cinv != null) st.cinv = cr2(cinv);
   }
+  // disc = profit / loss from discontinued operations after tax, for the quarter (only when not zero): a business sold or closed,
+  // so the earlier quarters get restated in later results (the restated figures are in the PDF and on Screener, not in the filing).
+  if (!half) { const dv = qv("ProfitLossFromDiscontinuedOperationsAfterTax"); if (dv) st.disc = cr(dv); }
+  // For margins & cash (saved only, shown later). Cash-flow period (half-year in Sep, full year in Mar), like cfo:
+  //  cfi = investing cash flow, cff = financing cash flow, nb = net borrowing (proceeds − repayments; + = borrowed more).
+  // Balance sheet at the period end (Mar / Sep): inv = inventories, rec = trade receivables (current + non-current), pay = trade payables.
+  if (!bank) {
+    const cfi = lv("CashFlowsFromUsedInInvestingActivities"), cff = lv("CashFlowsFromUsedInFinancingActivities");
+    const pb = ["ProceedsFromBorrowingsClassifiedAsFinancingActivities", "ProceedsFromIssuingDebenturesNotesBondsEtc"].map(lv), rb = lv("RepaymentsOfBorrowingsClassifiedAsFinancingActivities");
+    if (cfi != null) st.cfi = cr(cfi); if (cff != null) st.cff = cr(cff);
+    if (pb.some(v => v != null) || rb != null) st.nb = cr(pb.reduce((t, v) => t + (v || 0), 0) - Math.abs(rb || 0));
+    // Balance-sheet checks (Mar / Sep): gw = goodwill + other intangibles, loan = loans given (current + non-current),
+    // oca = other current assets, stb = short-term borrowings; ii = interest income (cash-flow period), for the cash-yield test.
+    const gwv = ["Goodwill", "OtherIntangibleAssets"].map(atEnd), lo = ["LoansCurrent", "LoansNoncurrent"].map(atEnd), oca = atEnd("OtherCurrentAssets"), stb = atEnd("BorrowingsCurrent");
+    if (gwv.some(v => v != null)) st.gw = cr(gwv.reduce((t, v) => t + (v || 0), 0)); if (lo.some(v => v != null)) st.loan = cr(lo.reduce((t, v) => t + (v || 0), 0));
+    if (oca != null) st.oca = cr2(oca); if (stb != null) st.stb = cr2(stb);
+    const ii = [lv("AdjustmentsForInterestIncome"), lv("InterestReceivedClassifiedAsInvestingActivities")].find(v => v != null && v !== 0); if (ii != null) st.ii = cr(Math.abs(ii));
+  }
+  // Book value for banks and NBFCs (P/B): owners' equity, or capital + reserves in the bank format.
+  if (bank || nbfc) { const bv = atEnd("EquityAttributableToOwnersOfParent") ?? atEnd("Equity") ?? ((c, r) => c != null && r != null ? c + r : null)(atEnd("Capital"), atEnd("ReservesAndSurplus")); if (bv != null) st.bv = cr(bv); }
   if (!half && /multi/i.test(str(["IsCompanyReportingMultisegmentOrSingleSegment"]))) {
     const nm = {}; (F.DescriptionOfReportableSegment || []).forEach(f => { if (f.c.id) nm[f.c.id] = f.t.replace(/\s+/g, " ").trim(); });
     const segs = new Map(), inQd = f => f.c.dim && f.c.s === qc.s && f.c.e === qc.e && nm[f.c.id];
@@ -2947,7 +3203,13 @@ document.getElementById("cmptray").addEventListener("click", e => {
   if (e.target.closest("[data-cmpclear]")) { cmpList = []; saveCmp(); render(); drawTray(); }
 });
 document.getElementById("cmpmodal").addEventListener("click", e => {
-  if (e.target.id === "cmpmodal" || e.target.id === "cmpclose") { closeCompare(); peerOf = null; return; }
+  if (e.target.id === "cmpmodal" || e.target.id === "cmpclose") { closeCompare(); peerOf = null; dcOpen = false; return; }
+  if (dcOpen) {
+    if (e.target.id === "dccsv") { dataCheckCsv(); return; }
+    const pr = e.target.closest("tr[data-dc]"); if (pr) { const ck = pr.dataset.dc, d = allData().find(x => companyKey(x) === ck); closeCompare(); dcOpen = false;
+      if (d) { search = String(d.symbol || d.name); const si = document.getElementById("search"); if (si) si.value = search; } render(); return; }
+    return;
+  }
   if (peerOf) {
     const h = e.target.closest("th[data-pk]"); if (h) { const k = h.dataset.pk; peerSort = peerSort.k === k ? { k, dir: -peerSort.dir } : { k, dir: PEER_COLS.find(c => c[0] === k)[2] === "lo" ? 1 : -1 }; document.getElementById("cmpbox").innerHTML = peerHtml(peerOf.what, peerOf.g); return; }
     if (e.target.id === "peerfilter") { if (peerOf.what === "sec") { fSec = peerOf.g; fInd = ""; } else { fInd = peerOf.g; fSec = ""; } closeCompare(); peerOf = null; render(); return; }
