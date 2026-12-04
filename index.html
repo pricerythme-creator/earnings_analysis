@@ -1943,9 +1943,10 @@ function dataCheck() {
     r.rows.forEach(([q, , t]) => { if (/NaN|undefined|Infinity|null|\[object/.test(t)) bad(`${q} shows broken text: "${t.slice(0, 80)}"`); });
     if (g[1] === "gr" && (/sales -/.test(g[2]) || /profit -|profit profit → loss|profit still a loss/.test(g[2]))) bad("Growth is green but sales or profit fell");
     const rc = num(e[2], /(?:ROCE|ROE) (-?[\d.]+)%/); if (rc != null && ((e[1] === "gr" && rc < 15) || (e[1] === "rd" && rc >= 10))) bad(`Returns light does not match ROCE / ROE ${rc}%`);
-    const de = num(sf[2], /Debt is ([\d.]+)×/); if (de != null && ((sf[1] === "gr" && de > 0.5) || (sf[1] === "rd" && de <= 1 && !/covers interest (-?[01]\.|-)/.test(sf[2])))) bad(`Safety light does not match debt ${de}× equity`);
+    const de = num(sf[2], /Debt is ([\d.]+)×/); if (de != null && ((sf[1] === "gr" && de > 0.5) || (sf[1] === "rd" && de <= 1 && !/covers interest (-?[01]\.|-)|Operating loss/.test(sf[2])))) bad(`Safety light does not match debt ${de}× equity`);
     const ir = num(sf[2], /about (\d+)% interest/); if (ir != null && ir > 25) bad(`Interest rate ${ir}% shown (above 25% is rent, not borrowing)`);
-    const pe = num(pf[2], /P\/E (\d+)/), own = num(pf[2], /own usual (\d+)/); if (pf[1] === "rd" && pe != null && own != null && pe < own) bad(`Price marked high though P/E ${pe} is below its usual ${own}`);
+    const pe = num(pf[2], /P\/E (\d+)/), own = num(pf[2], /own usual (\d+)/); if (pf[1] === "rd" && pe != null && own != null && pe <= own * 1.1) bad(`Price marked high though P/E ${pe} is not above its usual ${own}`);
+    if (pf[1] === "gr" && /well above|a bit above/.test(pf[3])) bad("Price marked fair though the sentence says it is above a yardstick");
     if (v) { const f = fosOf(d), want = (f.grade === "A" || f.grade === "B") ? (r.quality >= 70 ? "best" : "hot") : (r.quality >= 70 ? "wait" : "avoid"); if (v.k !== want) bad(`Label ${v.k} does not match Grade ${f.grade} and Quality ${r.quality}`); } });
   S.push({ id: "selftest", t: "Self-test of the 5 quick checks", why: "Every company's checks re-read against their own figures. Should always be empty; anything here is a page mistake to report.", rows: st8 });
   S.push({ id: "names", t: "Sector / industry names", why: "Spellings that split one group in two. Fix in AmiBroker, export again, Add prices.", rows: names });
@@ -2092,6 +2093,8 @@ function qaPeers(Q) {   // industry (else sector, else all) medians of OPM and P
   qaCache.set("P" + Q, pick); return pick;
 }
 function qa(d) {
+  // Each check returns [question, colour, facts, what-it-means, pattern]. The meaning is built from the same reasons
+  // that set the colour, so the sentence always matches the figures. "pattern" groups companies for the audit.
   const Q = d.periods[2], byP = Object.fromEntries(historyOf(d).map(r => [r.p, r]));
   const sum4 = (q, k) => { let t = 0; for (let i = 0; i < 4; i++) { const r = byP[prevQ(q, i)]; if (!r || r[k] == null) return null; t += r[k]; } return t; };
   const gr = (a, b) => a != null && b > 0 ? (a / b - 1) * 100 : null, p0 = v => (v > 0 ? "+" : "") + Math.round(v) + "%", p1 = v => v.toFixed(1) + "%";
@@ -2102,66 +2105,124 @@ function qa(d) {
     const sh = shareCount(d).sh, y = cards.find(c => c.periods[2] === prevQ(Q, 4)), shY = y ? shareCount(y).sh : null, dil = sh && shY ? (sh / shY - 1) * 100 : null;
     const n4 = sum4(Q, "np"), n8 = sum4(prevQ(Q, 4), "np"), e4 = sum4(Q, "eps"), e8 = sum4(prevQ(Q, 4), "eps");
     const pTxt = (g, a, b) => g != null ? p0(g) : a == null || b == null ? "N/D" : a > 0 && b <= 0 ? "loss → profit" : a <= 0 && b > 0 ? "profit → loss" : "still a loss";
-    let c, t;
-    if (sg == null || n4 == null || n8 == null) { c = "na"; t = "Not enough history: needs sales and profit for the last 8 quarters."; }
-    else if (ng == null) {   // a loss in one of the two years: growth % means nothing, say what happened instead
-      t = `Last 4 quarters vs the 4 before: sales ${p0(sg)}, profit ${pTxt(ng, n4, n8)}, EPS ${pTxt(eg, e4, e8)}.`;
-      c = n4 <= 0 ? "rd" : sg >= 10 ? "gr" : "am"; }
+    let c, t, m, tag;
+    if (sg == null || n4 == null || n8 == null) { c = "na"; tag = "no-history"; t = "Not enough history: needs sales and profit for the last 8 quarters."; m = "There isn't enough history yet to judge growth."; }
+    else if (ng == null || n4 <= 0 || n8 <= 0) {   // a loss in one of the two years: growth % means nothing, say what happened instead
+      t = `Last 4 quarters vs the 4 before: sales ${p0(sg)}; profit: ${pTxt(null, n4, n8)}; EPS: ${pTxt(null, e4, e8)}.`;
+      if (n4 <= 0 && n8 > 0) { c = "rd"; tag = "profit-to-loss"; m = "It slipped from a profit into a loss over the last year."; }
+      else if (n4 <= 0) { c = "rd"; tag = "still-loss"; m = "It is still making a loss. A business losing money is not growing in the way that matters to shareholders."; }
+      else if (sg >= 10) { c = "gr"; tag = "turnaround"; m = "It moved from a loss to a profit while sales grew: a turnaround. Check that the profit holds for a few more quarters."; }
+      else { c = "am"; tag = "turnaround-slow-sales"; m = `It moved from a loss to a profit, but sales ${sg < 0 ? "fell" : "barely grew"}, so the improvement may come from cost cuts rather than more business.`; } }
     else { const lag = eg != null && ng > 0 && (1 + eg / 100) < (1 + ng / 100) * 0.92, dilT = dil != null && dil > 3 ? ` Share count up ${Math.round(dil)}% in a year: your slice got smaller.` : "";
       t = `Last 4 quarters vs the 4 before: sales ${p0(sg)}, profit ${p0(ng)}, EPS ${eg == null ? "N/D" : p0(eg)}.` + (lag ? " EPS grew slower than profit." : "") + dilT;
-      c = sg < 0 || ng < 0 ? "rd" : lag || (dil != null && dil > 10) ? "rd" : sg >= 10 && ng >= 10 && !(dil > 3) ? "gr" : "am"; }
-    out.push(["Is it growing?", c, t]); }
+      if (sg < 0 && ng < 0) { c = "rd"; tag = "sales-and-profit-down"; m = "Both sales and profit fell over the last year: the business is shrinking."; }
+      else if (sg < 0) { c = "rd"; tag = "sales-down"; m = "Sales fell over the last year. Profit rose, but profit can't keep rising for long without sales."; }
+      else if (ng < 0) { c = "rd"; tag = "profit-down"; m = "Sales grew but profit fell: it is selling more but earning less on it."; }
+      else if (lag || (dil != null && dil > 10)) { c = "rd"; tag = "dilution"; m = "New shares were issued, so your share of the profit (EPS) grew much less than the company's profit."; }
+      else if (sg >= 10 && ng >= 10 && !(dil > 3)) { c = "gr"; tag = "growing"; m = "Sales and profit both grew 10% or more, and your share of the profit (EPS) grew with them."; }
+      else if (dil > 3) { c = "am"; tag = "some-dilution"; m = "It is growing, but some new shares were issued, so your slice of the profit grew a little less."; }
+      else { c = "am"; tag = "slow"; m = `It is growing, but slowly: ${sg < 10 && ng < 10 ? "sales and profit" : sg < 10 ? "sales" : "profit"} grew under 10% in a year. Not a strong reason to buy on its own.`; } }
+    out.push(["Is it growing?", c, t, m, tag]); }
   // 2. Earns well on its money? ROCE / ROE now and a year ago; margin vs industry
   { const F = finYears(d), hy = F ? F.hy : [], k = fin ? "roe" : "roce", bvC = fin ? cards.find(c => c.st.bv > 0) : null, np4 = sum4(Q, "np");
     let now = hy.length ? hy[hy.length - 1][k] : null, ago = hy.length >= 3 ? hy[hy.length - 3][k] : null;
     if (fin) { now = bvC && np4 != null ? np4 / bvC.st.bv * 100 : null; ago = null; }
     const [gn, pm] = qaPeers(Q)(d), opm = d.opm && d.opm[2], o = fin ? "" : opm != null && pm.opm != null ? ` Margin ${p1(opm)} vs ${p1(pm.opm)} for ${gn}.` : "";
-    let c, t;
-    if (now == null) { c = "na"; t = (fin ? "ROE: book value comes with the Refresh." : "ROCE not available yet.") + o; }
-    else { const nm = fin ? "ROE" : "ROCE";
-      t = `${nm} ${p1(Math.floor(now * 10) / 10)}${ago != null ? `, a year ago ${p1(Math.floor(ago * 10) / 10)}` : ""}: ${now < 0 ? `loses ₹${Math.abs(Math.round(now))}` : `earns ₹${Math.round(now)}`} a year on every ₹100 put in.` + (now >= 0 && now < 10 ? " Less than a fixed deposit." : "") + o;
-      c = now >= 15 && (ago == null || ago >= 15) ? "gr" : now < 10 ? "rd" : "am"; }
-    out.push(["Does it earn well on its money?", c, t]); }
+    let c, t, m, tag; const nm = fin ? "ROE" : "ROCE";
+    if (now != null) { now = Math.floor(now * 10) / 10; if (ago != null) ago = Math.floor(ago * 10) / 10; }   // the colour uses the figure as shown
+    if (now == null) { c = "na"; tag = "no-data"; t = (fin ? "ROE: book value not available." : "ROCE not available yet.") + o; m = "Not enough figures yet to judge how well it uses its money."; }
+    else {
+      t = `${nm} ${p1(now)}${ago != null ? `, a year ago ${p1(ago)}` : ""}: ${now < 0 ? `loses ₹${Math.abs(Math.round(now))}` : `earns ₹${Math.round(now)}`} a year on every ₹100 put in.` + o;
+      if (now < 0) { c = "rd"; tag = "losing"; m = "It is losing money on the capital it uses."; }
+      else if (now < 10) { c = "rd"; tag = "below-10"; m = "It earns under ₹10 a year on every ₹100: about what a bank fixed deposit pays, without the safety."; }
+      else if (now < 15) { c = "am"; tag = "10-to-15"; m = "A modest return: better than a fixed deposit, but below the ₹15 per ₹100 that good businesses keep up."; }
+      else if (ago != null && ago < 15) { c = "am"; tag = "high-now-lower-before"; m = `Returns are good now, but were lower a year ago (${p1(ago)}). Good businesses keep them high year after year.`; }
+      else if (ago == null) { c = "gr"; tag = "high-no-history"; m = "It earns ₹15 or more a year on every ₹100 it uses, the mark of a good business. Only one reading so far, so check it stays this high."; }
+      else { c = "gr"; tag = "high-sustained"; m = "It has earned ₹15 or more on every ₹100 for at least a year: the mark of a good business."; } }
+    out.push(["Does it earn well on its money?", c, t, m, tag]); }
   // 3. Profit real? cash vs profit; profit from other income / one-offs / business sale
   { const cq = capQual(d), oi = cards.slice(0, 4).filter(c => c.st.oi != null), pbt4 = sum4(Q, "pbt"), oiS = oi.length === 4 ? oi.reduce((t, c) => t + c.st.oi, 0) : null;
     const oiR = oiS != null && pbt4 > 0 ? oiS / pbt4 : null, exc = cards.slice(0, 4).some(c => c.st.exc && pbt4 && Math.abs(c.st.exc) > 0.15 * Math.abs(pbt4 / 4)), disc = cards.slice(0, 8).some(c => c.st.disc && Math.abs(c.st.disc) >= 1);
-    const bits = [];
-    if (!fin && cq.cash != null) bits.push(cq.cash < 0 ? `Cash from business was negative while it showed a profit (${cq.cashAt}).` : cq.cash > 2 ? `Cash from business was more than double the profit (${cq.cashAt}).` : `₹${Math.round(cq.cash * 100)} of every ₹100 profit came in as cash (${cq.cashAt}).`);
-    if (!fin && oiR != null) bits.push(oiR > 1 ? "Other income is larger than the whole profit: the business itself is making a loss." : `${Math.round(oiR * 100)}% of profit before tax is other income (interest, gains).`);
-    if (exc) bits.push("One-off items in the last 4 quarters."); if (disc) bits.push("A business was sold or closed: growth not like for like.");
-    let c = "na";
-    if (fin) { c = "na"; bits.push("Banks / NBFCs: cash flow does not apply."); }
-    else if (cq.cash != null || oiR != null) c = (cq.cash != null && cq.cash < 0.5) || (oiR != null && oiR > 0.5) || disc ? "rd" : (cq.cash != null && cq.cash < 0.7) || (oiR != null && oiR > 0.3) || exc ? "am" : "gr";
-    out.push(["Is the profit real?", c, bits.join(" ") || "Not available yet."]); }
-  // 4. Safe? D/E, interest cover, implied interest rate, goodwill, short-term debt
-  { const x = debtNow(d), bits = []; let c = "na";
-    if (fin) bits.push("Banks / NBFCs borrow by design: judged on capital and bad loans, not on debt.");
+    const bits = [], why = [], tags = []; let c = "na";
+    if (fin) { bits.push("Banks / NBFCs: cash flow does not apply."); tags.push("lender"); why.push("For banks and lenders, cash flow does not show profit quality, so this check doesn't apply."); }
+    else {
+      const ca = cq.cash;
+      if (ca != null) bits.push(ca < 0 ? `Cash from business was negative while it showed a profit (${cq.cashAt}).` : ca > 2 ? `Cash from business was more than double the profit (${cq.cashAt}).` : `₹${Math.round(ca * 100)} of every ₹100 profit came in as cash (${cq.cashAt}).`);
+      if (oiR != null) bits.push(oiR > 1 ? "Other income is larger than the whole profit: the business itself is making a loss." : `${Math.round(oiR * 100)}% of profit before tax is other income (interest, gains).`);
+      if (exc) bits.push("One-off items in the last 4 quarters."); if (disc) bits.push("A business was sold or closed: growth not like for like.");
+      if (ca != null && ca < 0) { tags.push("cash-negative"); why.push("More cash went out of the business than came in, even though it reported a profit: often money stuck in unpaid customer bills or unsold stock."); }
+      else if (ca != null && ca < 0.5) { tags.push("cash-low"); why.push("Less than half the profit arrived as cash; the rest is stuck in unpaid bills or stock."); }
+      else if (ca != null && ca < 0.7) { tags.push("cash-some-stuck"); why.push("Part of the profit is still stuck in unpaid bills or stock."); }
+      if (oiR != null && oiR > 1) { tags.push("other-income-all"); why.push("Without its other income it would be making a loss."); }
+      else if (oiR != null && oiR > 0.5) { tags.push("other-income-most"); why.push("More than half of the profit comes from interest and gains, not from the main business."); }
+      else if (oiR != null && oiR > 0.3) { tags.push("other-income-big"); why.push("A sizeable part of the profit comes from interest and gains, not from the main business."); }
+      if (exc) { tags.push("one-offs"); why.push("Some profit or loss came from one-off items that won't repeat."); }
+      if (disc) { tags.push("business-sold"); why.push("A business was sold or closed, so this year can't be compared like for like."); }
+      if (ca != null || oiR != null) {
+        c = (ca != null && ca < 0.5) || (oiR != null && oiR > 0.5) || disc ? "rd" : (ca != null && ca < 0.7) || (oiR != null && oiR > 0.3) || exc ? "am" : "gr";
+        if (c === "gr") { tags.push(ca == null ? "clean-no-cash-data" : ca > 2 ? "cash-well-above" : "clean");
+          why.push(ca == null ? "Profit comes from the main business, not from interest or one-offs. (Cash flow figures not available yet.)" : ca > 2 ? "Cash coming in is well above the profit, and profit comes from the main business: a good sign." : "The profit shown on paper is arriving as cash, and it comes from the main business. A sign the numbers can be trusted."); }
+      } else { tags.push("no-data"); why.push("The figures needed for this check aren't available yet."); } }
+    out.push(["Is the profit real?", c, bits.join(" ") || "Not available yet.", why.join(" "), tags.join("+")]); }
+  // 4. Safe? D/E, interest cover, implied interest rate, goodwill
+  { const x = debtNow(d), bits = [], why = [], tags = []; let c = "na";
+    if (fin) { bits.push("Banks / NBFCs borrow by design: judged on capital and bad loans, not on debt."); tags.push("lender"); why.push("Banks and lenders borrow as their business, so debt doesn't measure their safety. This check doesn't apply."); }
     else if (x && x.eq > 0) {
       const op4 = sum4(Q, "op"), f4 = cards.slice(0, 4).filter(c => c.st.fin != null), fin4 = f4.length === 4 ? f4.reduce((t, c) => t + c.st.fin, 0) : null;
       const avgD = x.prev && x.prev.debt != null ? (x.debt + x.prev.debt) / 2 : x.debt;   // interest is paid over the year, so divide by the average debt
-      const cov = op4 != null && fin4 > 0 ? op4 / fin4 : null, rate = fin4 != null && avgD > 1 ? fin4 / avgD * 100 : null, st0 = cards.find(c => c.st.eq > 0) || {}, s0 = st0.st || {};
+      const deS = Math.ceil(x.de * 100) / 100, real = x.debt >= 0.05 * x.eq;
+      const covRaw = op4 != null && fin4 > 0 ? op4 / fin4 : null, cov = covRaw == null ? null : Math.floor(covRaw * 10) / 10;   // as shown
+      const rate = fin4 != null && avgD > 1 ? fin4 / avgD * 100 : null, s0 = (cards.find(c => c.st.eq > 0) || {}).st || {};
       const fromNil = x.prev && x.prev.eq > 0 && x.prev.debt < 0.05 * x.prev.eq;   // a % rise from almost no debt says nothing
-      bits.push(x.debt < 0.05 * x.eq ? "Almost no debt." : `${x.de > 10 ? "Debt is far larger than its own money (equity is almost nil)" : `Debt is ${(Math.ceil(x.de * 100) / 100).toFixed(2)}× its own money (equity)`}${fromNil ? ", up from almost no debt a year ago" : x.chg != null ? `, ${x.chg >= 0 ? "up" : "down"} ${Math.abs(Math.round(x.chg))}% in a year` : ""}.`);
-      if (cov != null && x.debt >= 0.05 * x.eq) bits.push(`Operating profit covers interest ${cov >= 100 ? "100+" : (Math.floor(cov * 10) / 10).toFixed(1)}×.`);
-      if (rate != null && x.de >= 0.25 && rate > 13 && rate <= 25) bits.push(`Pays about ${Math.round(rate)}% interest: costly borrowing.`);
-      if (s0.gw != null && s0.gw > 0.3 * x.eq) bits.push(`Goodwill is ${Math.round(s0.gw / x.eq * 100)}% of equity: paid a lot for acquisitions.`);
-      c = x.de > 1 || (cov != null && cov < 2 && x.debt >= 0.05 * x.eq) ? "rd" : x.de > 0.5 || (cov != null && cov < 4 && x.debt >= 0.05 * x.eq) || (rate != null && rate > 13 && rate <= 25 && x.de >= 0.25) ? "am" : "gr";
-    } else bits.push("Balance sheet not available yet.");
-    out.push(["Is it safe?", c, bits.join(" ")]); }
-  // 5. Price fair? P/E vs own past and peers; PEG; EV/EBITDA
+      bits.push(!real ? "Almost no debt." : `${x.de > 10 ? "Debt is far larger than its own money (equity is almost nil)" : `Debt is ${deS.toFixed(2)}× its own money (equity)`}${fromNil ? ", up from almost no debt a year ago" : x.chg != null ? `, ${x.chg >= 0 ? "up" : "down"} ${Math.abs(Math.round(x.chg))}% in a year` : ""}.`);
+      if (cov != null && real) bits.push(cov < 0 ? "Operating loss: interest is not covered by the business at all." : `Operating profit covers interest ${cov >= 100 ? "100+" : cov.toFixed(1)}×.`);
+      const costly = rate != null && x.de >= 0.25 && rate > 13 && rate <= 25; if (costly) bits.push(`Pays about ${Math.round(rate)}% interest: costly borrowing.`);
+      const gw = s0.gw != null && s0.gw > 0.3 * x.eq; if (gw) bits.push(`Goodwill is ${Math.round(s0.gw / x.eq * 100)}% of equity: paid a lot for acquisitions.`);
+      if (!real) { tags.push("no-debt"); why.push("Almost no debt: nothing for lenders to call in if business turns bad."); }
+      else {
+        if (deS > 1) { tags.push("debt-above-equity"); why.push("It owes more than its own money. If business slows, lenders get paid first and shareholders can lose a lot."); }
+        else if (deS > 0.5) { tags.push("debt-half-to-equal"); why.push("Debt is between half and all of its own money: manageable, but watch it if it keeps rising."); }
+        if (cov != null && cov < 0) { tags.push("operating-loss"); why.push("The business itself is making an operating loss, so interest has to be paid from elsewhere (cash, new loans)."); }
+        else if (cov != null && cov < 2) { tags.push("interest-barely-covered"); why.push("Its operating profit barely covers the interest bill; a weak year could put it in trouble."); }
+        else if (cov != null && cov < 4) { tags.push("interest-noticeable"); why.push("Interest takes a noticeable bite out of its operating profit."); }
+        if (costly) { tags.push("costly-borrowing"); why.push("It pays a high interest rate, which often means lenders see it as risky."); }
+        if (!tags.length) { tags.push(cov == null ? "debt-small-no-cover" : "debt-small"); why.push(cov == null ? "It has some debt, but it is small compared with its own money." : "It has some debt, but it is small compared with its own money and interest is paid easily."); } }
+      if (gw) { tags.push("big-goodwill"); why.push("A big part of its equity is goodwill from past acquisitions, which can be written off if those buys disappoint."); }
+      c = deS > 1 || (cov != null && cov < 2 && real) ? "rd" : (real && deS > 0.5) || (cov != null && cov < 4 && real) || costly ? "am" : "gr";
+    } else { bits.push("Balance sheet not available yet."); tags.push("no-data"); why.push("The balance sheet figures aren't available yet."); }
+    out.push(["Is it safe?", c, bits.join(" "), why.join(" "), tags.join("+")]); }
+  // 5. Price fair? P/E vs its own past and its industry; PEG; EV/EBITDA
   { const v = valuation(d), F = finYears(d), pes = (F ? F.qpe : []).map(q => q.pe).filter(p => p > 0 && p < 300).sort((a, z) => a - z), own = pes.length >= 3 ? pes[pes.length >> 1] : null;
-    const [gn, pm] = qaPeers(Q)(d), bits = []; let c = "na";
+    const [gn, pm] = qaPeers(Q)(d), bits = []; let c = "na", m, tag;
     if (v && v.pe > 0) {
-      bits.push(`P/E ${v.pe.toFixed(0)}: you pay ₹${v.pe.toFixed(0)} for every ₹1 of yearly profit.`);
+      const pe = v.pe;
+      bits.push(`P/E ${pe.toFixed(0)}: you pay ₹${pe.toFixed(0)} for every ₹1 of yearly profit.`);
       if (own) bits.push(`Its own usual ${own.toFixed(0)}.`);
-      if (fin) { const bvC = cards.find(c => c.st.bv > 0), sh = shareCount(d).sh; if (bvC && sh) bits.push(`Price-to-book ${(v.price * sh / bvC.st.bv).toFixed(1)}× (for lenders, read with ROE).`); } if (pm.pe) bits.push(`${gn} ${pm.pe.toFixed(0)}.`);
+      if (fin) { const bvC = cards.find(c => c.st.bv > 0), sh = shareCount(d).sh; if (bvC && sh) bits.push(`Price-to-book ${(v.price * sh / bvC.st.bv).toFixed(1)}× (for lenders, read with ROE).`); }
+      if (pm.pe) bits.push(`${gn} ${pm.pe.toFixed(0)}.`);
       if (v.peg > 0) bits.push(`PEG ${v.peg.toFixed(2)}${v.peg < 1 ? " (cheap for its growth)" : v.peg > 2 ? " (costly for its growth)" : ""}.`);
       const x = debtNow(d), sh = shareCount(d).sh, op4 = sum4(Q, "op"), s0 = (cards.find(c => c.st.eq > 0) || {}).st || {};
       if (!fin && sh && op4 > 0 && x) { const ev = v.price * sh + (x.debt || 0) - (s0.cash || 0) - (s0.cinv || 0); bits.push(`EV/EBITDA ${(ev / op4).toFixed(1)}.`); }
-      const hiOwn = own && v.pe > own * 1.3, hiPeer = pm.pe && v.pe > pm.pe * 1.5, loOwn = !own || v.pe <= own * 1.05, loPeer = !pm.pe || v.pe <= pm.pe * 1.1;
-      c = (hiOwn && hiPeer) || (v.peg > 2.5 && !loOwn) ? "rd" : loOwn && loPeer && !(v.peg > 1.5) ? "gr" : "am";
-    } else bits.push(v ? "Loss over the last 4 quarters: P/E does not apply." : "No price loaded.");
-    out.push(["Is the price fair?", c, bits.join(" ")]); }
+      // Bands against each yardstick (its own usual P/E, its industry's): cheaper (<0.9×), in line (0.9–1.1×), a bit above, well above
+      const band = (r, hi) => r < 0.9 ? "cheaper than" : r <= 1.1 ? "in line with" : r <= hi ? "a bit above" : "well above";
+      const oB = own ? band(pe / own, 1.3) : null, pB = pm.pe ? band(pe / pm.pe, 1.5) : null, B = [oB, pB].filter(Boolean);
+      const up = x => x === "a bit above" || x === "well above", nUp = B.filter(up).length, nWell = B.filter(x => x === "well above").length, slow = v.peg > 1.5;
+      // Red: above on every yardstick we have and well above on at least one (one yardstick only: well above and slow growth)
+      c = !B.length ? (slow ? "am" : "gr") : (nUp === B.length && nWell >= 1 && (B.length === 2 || slow)) ? "rd" : (nUp === 0 && !slow) ? "gr" : "am";
+      const parts = []; if (oB) parts.push(`${oB} its own usual (${own.toFixed(0)})`); if (pB) parts.push(`${pB} ${gn} (${pm.pe.toFixed(0)})`);
+      const mixed = B.length === 2 && up(oB) !== up(pB);
+      const where = parts.length ? parts.join(mixed ? ", but " : " and ") : "No past P/E or industry figure to compare with";
+      const pegT = slow ? ` Its profit growth is slow for this price (PEG ${v.peg.toFixed(1)}).` : "";
+      const adv = c === "gr" ? " A reasonable price for this profit."
+        : c === "rd" ? " Costlier than usual: you'd pay more than normal for each rupee of profit. Even a good company can be a poor buy at a high price."
+        : mixed ? " Costly by one yardstick, reasonable by the other: not a clear bargain."
+        : nUp && B.length === 1 && nWell ? " Costly against this yardstick, but there is no second one to confirm it."
+        : nUp ? " A little costlier than usual. Not a bargain, not extreme either."
+        : " Not costly on P/E, but the slow growth means it isn't a clear bargain.";
+      m = where.charAt(0).toUpperCase() + where.slice(1) + "." + pegT + adv;
+      tag = `own:${oB || "none"}|industry:${pB || "none"}${slow ? "|slow-growth" : ""}`;
+    } else { bits.push(v ? "Loss over the last 4 quarters: P/E does not apply." : "No price loaded."); tag = v ? "loss" : "no-price"; m = v ? "It made a loss over the last year, so the price can't be judged against profit." : "No price is loaded for this company."; }
+    out.push(["Is the price fair?", c, bits.join(" "), m, tag]); }
   const pts = { gr: 25, am: 12, rd: 0 }, sc = out.slice(0, 4).filter(r => r[1] !== "na"), quality = sc.length >= 3 ? Math.round(sc.reduce((t, r) => t + pts[r[1]], 0) / sc.length * 4) : null;
   return { rows: out, quality };
 }
@@ -2199,7 +2260,7 @@ function qaHtml(d) {
     isCyclical(d) ? "Caution: this industry's profits rise and fall with commodity prices. Today's profit may be near a peak and may not last." : ""].filter(Boolean).join(" ") : "";
   const head = v ? `<div class="qav v4-${v.k}"><b>${V4[v.k][0]} ${V4[v.k][1]}</b><span>${V4_TEXT[v.k]}${extra ? " " + esc(extra) : ""}</span><small>Results this quarter: Earnings Strength Grade ${v.g} (${v.score}/100) · Business Quality ${v.qs}/100</small></div>` : "";
   return `<div class="qa">${head}<div class="qah"><b>5 QUICK CHECKS</b>${!v && r.quality != null ? `<span class="qas">Business Quality <b>${r.quality}</b><small>/100</small></span>` : ""}</div>
-    ${r.rows.map(([q, c, t], i) => `<div class="qar ${c}"><span class="qai">${ico[c]}</span><span class="qaq">${esc(q)}<em>${(i === 4 ? QA_WORD5 : QA_WORD)[c]}</em></span><span class="qat">${esc(t)}<i>${esc(QA_MEAN[i][c])}</i></span></div>`).join("")}</div>`;
+    ${r.rows.map(([q, c, t, m], i) => `<div class="qar ${c}"><span class="qai">${ico[c]}</span><span class="qaq">${esc(q)}<em>${(i === 4 ? QA_WORD5 : QA_WORD)[c]}</em></span><span class="qat">${esc(t)}<i>${esc(m)}</i></span></div>`).join("")}</div>`;
 }
 // ---------- One label from two marks: Earnings Strength (this quarter) × Business Quality (the business) ----------
 function verdict4(d) {
